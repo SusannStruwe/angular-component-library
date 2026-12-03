@@ -42,6 +42,7 @@ import { ClickOutsideDirective } from '../../directives/click-outside.directive'
     },
     imports: [CommonModule, FontAwesomeModule, FormsModule],
     templateUrl: './collapsible.component.html',
+    // TODO: Verify initialization without manual detectChanges before using default OnPush.
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./collapsible.component.scss']
 })

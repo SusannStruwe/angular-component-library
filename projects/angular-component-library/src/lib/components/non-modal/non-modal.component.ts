@@ -44,6 +44,7 @@ import { Icons } from '../../model/icons';
     selector: 'non-modal-component',
     imports: [CommonModule, FontAwesomeModule, DragDropModule],
     templateUrl: './non-modal.component.html',
+    // TODO: Verify service-driven open/close and drag reset before using default OnPush.
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./non-modal.component.scss']
 })

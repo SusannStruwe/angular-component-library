@@ -22,6 +22,7 @@ import { FormsModule } from '@angular/forms';
         ModalComponent,
         FilledBtnComponent
     ],
+    // TODO: Switch to default OnPush together with verification of service-driven modal updates.
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './modal-wrapper.component.html'
 })

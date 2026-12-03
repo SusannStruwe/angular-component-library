@@ -3,7 +3,6 @@ import {
     Component,
     OnInit,
     inject,
-    ChangeDetectionStrategy,
     output,
     input,
     linkedSignal,
@@ -41,7 +40,6 @@ import { Icons } from '../../model/icons';
     selector: 'date-picker-component',
     imports: [CommonModule, FormsModule, FontAwesomeModule, PlatformModule],
     templateUrl: './date-picker.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./date-picker.component.scss']
 })
 export class DatePickerComponent implements OnInit {

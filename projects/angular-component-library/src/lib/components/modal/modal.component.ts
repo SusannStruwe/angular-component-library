@@ -62,6 +62,7 @@ import { Icons } from '../../model/icons';
         BorderedBtnComponent
     ],
     templateUrl: './modal.component.html',
+    // TODO: Verify service-driven type, description and zIndex updates before using default OnPush.
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./modal.component.scss']
 })

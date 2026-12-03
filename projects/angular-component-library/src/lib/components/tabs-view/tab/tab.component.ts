@@ -1,11 +1,4 @@
-import {
-    Component,
-    ChangeDetectionStrategy,
-    input,
-    linkedSignal,
-    computed,
-    model
-} from '@angular/core';
+import { Component, input, linkedSignal, computed, model } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { TabViewType } from '../../../model/tab-view-type.enum';
@@ -38,7 +31,6 @@ import { CommonModule } from '@angular/common';
     },
     imports: [CommonModule, FontAwesomeModule],
     templateUrl: './tab.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./tab.component.scss']
 })
 export class TabComponent {

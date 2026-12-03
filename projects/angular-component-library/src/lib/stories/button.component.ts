@@ -1,11 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-    Component,
-    ChangeDetectionStrategy,
-    output,
-    input,
-    computed
-} from '@angular/core';
+import { Component, output, input, computed } from '@angular/core';
 
 @Component({
     selector: 'storybook-button',
@@ -17,7 +11,6 @@ import {
         [ngStyle]="{ 'background-color': backgroundColor() }">
         {{ label() }}
     </button>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./button.css']
 })
 export class ButtonComponent {

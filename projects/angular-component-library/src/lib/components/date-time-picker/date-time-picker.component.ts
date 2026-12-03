@@ -4,7 +4,6 @@ import {
     ElementRef,
     OnInit,
     inject,
-    ChangeDetectionStrategy,
     output,
     input,
     linkedSignal,
@@ -57,7 +56,6 @@ import { Icons } from '../../model/icons';
         TranslateModule
     ],
     templateUrl: './date-time-picker.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./date-time-picker.component.scss']
 })
 export class DateTimePickerComponent implements OnInit {

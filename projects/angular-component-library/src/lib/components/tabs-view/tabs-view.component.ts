@@ -1,7 +1,6 @@
 import {
     AfterContentInit,
     Component,
-    ChangeDetectionStrategy,
     output,
     contentChildren
 } from '@angular/core';
@@ -50,7 +49,6 @@ export const templateMock = `   <tabs-view-component [style.width.px]="200" [sty
     selector: 'tabs-view-component',
     imports: [FontAwesomeModule, TooltipDirective],
     templateUrl: './tabs-view.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./tabs-view.component.scss']
 })
 export class TabsViewComponent implements AfterContentInit {

@@ -1,10 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-    Component,
-    ChangeDetectionStrategy,
-    input,
-    computed
-} from '@angular/core';
+import { Component, input, computed } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
@@ -36,7 +31,6 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
     },
     imports: [CommonModule, FontAwesomeModule],
     templateUrl: './badge.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./badge.component.scss']
 })
 export class BadgeComponent {

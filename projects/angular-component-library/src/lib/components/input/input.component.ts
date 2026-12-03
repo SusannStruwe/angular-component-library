@@ -1,11 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-    Component,
-    ChangeDetectionStrategy,
-    input,
-    model,
-    computed
-} from '@angular/core';
+import { Component, input, model, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
@@ -37,7 +31,6 @@ import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
     },
     imports: [CommonModule, FontAwesomeModule, FormsModule],
     templateUrl: './input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./input.component.scss']
 })
 export class InputComponent {

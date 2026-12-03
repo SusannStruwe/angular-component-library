@@ -9,8 +9,7 @@ import {
     linkedSignal,
     viewChild,
     model,
-    computed,
-    ChangeDetectionStrategy
+    computed
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -62,8 +61,7 @@ import { SelectAppearance } from '../../model/select-appearance.type';
         SearchInputComponent
     ],
     templateUrl: './select.component.html',
-    styleUrls: ['./select.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush
+    styleUrls: ['./select.component.scss']
 })
 export class SelectComponent implements OnInit, OnChanges {
     readonly items = input<SelectItem[]>([]);

@@ -6,7 +6,6 @@ import {
     input,
     viewChild,
     computed,
-    ChangeDetectionStrategy,
     model
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -43,8 +42,7 @@ import { ClickOutsideDirective } from '../../directives/click-outside.directive'
     },
     imports: [CommonModule, FontAwesomeModule, ClickOutsideDirective],
     templateUrl: './context-menu.component.html',
-    styleUrls: ['./context-menu.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush
+    styleUrls: ['./context-menu.component.scss']
 })
 export class ContextMenuComponent {
     readonly items = input<ContextMenuItem[]>([]);

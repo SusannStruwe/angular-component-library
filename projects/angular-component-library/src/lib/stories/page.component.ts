@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 
 import { HeaderComponent } from './header.component';
 import type { User } from './user';
@@ -76,7 +76,6 @@ import type { User } from './user';
             </div>
         </section>
     </article>`,
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./page.css']
 })
 export class PageComponent {

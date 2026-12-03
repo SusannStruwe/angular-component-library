@@ -1,10 +1,4 @@
-import {
-    Component,
-    ChangeDetectionStrategy,
-    input,
-    model,
-    computed
-} from '@angular/core';
+import { Component, input, model, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -41,7 +35,6 @@ const DEFAULT_TOGGLE_BTN_HEIGHT: ToggleBtnHeightValue = 30;
     },
     imports: [CommonModule, FormsModule],
     templateUrl: './toggle-btn.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./toggle-btn.component.scss']
 })
 export class ToggleBtnComponent {

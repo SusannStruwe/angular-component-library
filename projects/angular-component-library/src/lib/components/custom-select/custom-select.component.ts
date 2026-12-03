@@ -47,6 +47,7 @@ import { ClickOutsideDirective } from '../../directives/click-outside.directive'
     ],
     templateUrl: './custom-select.component.html',
     styleUrls: ['./custom-select.component.scss'],
+    // TODO: Verify whether the manual initialization detectChanges call is still required.
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CustomSelectComponent implements OnInit {

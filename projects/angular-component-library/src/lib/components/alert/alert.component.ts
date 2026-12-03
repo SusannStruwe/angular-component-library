@@ -1,10 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-    Component,
-    ChangeDetectionStrategy,
-    input,
-    model
-} from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import { RouterModule } from '@angular/router';
@@ -37,7 +32,6 @@ import { AlertType } from '../../model/alert-type.enum';
     selector: 'alert-component',
     imports: [CommonModule, FontAwesomeModule, RouterModule],
     templateUrl: './alert.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./alert.component.scss']
 })
 export class AlertComponent {

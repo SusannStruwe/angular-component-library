@@ -1,9 +1,4 @@
-import {
-    Component,
-    ChangeDetectionStrategy,
-    input,
-    linkedSignal
-} from '@angular/core';
+import { Component, input, linkedSignal } from '@angular/core';
 
 /**
  * Component to create and show popover.
@@ -26,7 +21,6 @@ import {
     selector: 'popover-component',
     imports: [],
     templateUrl: './popover.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./popover.component.scss']
 })
 export class PopoverComponent {

@@ -1,11 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-    Component,
-    ChangeDetectionStrategy,
-    input,
-    computed,
-    model
-} from '@angular/core';
+import { Component, input, computed, model } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { HoverStyle } from '../../model/hover-style.enum';
@@ -61,7 +55,6 @@ function isFilledBtnAppearance(
     },
     imports: [CommonModule, FontAwesomeModule],
     templateUrl: './filled-btn.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./filled-btn.component.scss']
 })
 export class FilledBtnComponent {

@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import {
     Component,
     inject,
-    ChangeDetectionStrategy,
     output,
     input,
     linkedSignal,
@@ -48,11 +49,14 @@ import { FileListDisplayMode } from '../../model/file-list-display-mode.type';
     selector: 'dropzone-component',
     imports: [CommonModule, FontAwesomeModule, FileDragNDropDirective],
     templateUrl: './dropzone.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./dropzone.component.scss']
 })
 export class DropzoneComponent {
     private translate = inject(TranslateService);
+    private readonly locale = toSignal(
+        this.translate.onLangChange.pipe(map((event) => event.lang)),
+        { initialValue: this.translate.getCurrentLang() }
+    );
 
     readonly allowedExtension = input<string[]>(['json']);
     readonly choseFileLabel = input<string>('');
@@ -84,7 +88,7 @@ export class DropzoneComponent {
      * Provides the current lang
      */
     getLocale() {
-        return this.translate.getCurrentLang();
+        return this.locale();
     }
 
     readonly effectiveFileListDisplay = computed(() => {

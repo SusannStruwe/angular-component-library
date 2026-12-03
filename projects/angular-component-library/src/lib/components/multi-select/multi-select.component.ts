@@ -52,6 +52,7 @@ import { FormsModule } from '@angular/forms';
     ],
     templateUrl: './multi-select.component.html',
     styleUrls: ['./multi-select.component.scss'],
+    // TODO: Review mutable arrays and manual detectChanges calls under OnPush.
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MultiSelectComponent implements OnChanges {

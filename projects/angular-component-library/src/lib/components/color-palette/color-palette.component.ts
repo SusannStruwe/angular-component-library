@@ -1,9 +1,4 @@
-import {
-    Component,
-    OnInit,
-    ChangeDetectionStrategy,
-    model
-} from '@angular/core';
+import { Component, OnInit, model } from '@angular/core';
 import { Colors } from '../../model/colors';
 
 /**
@@ -22,7 +17,6 @@ import { Colors } from '../../model/colors';
     selector: 'color-palette-component',
     imports: [],
     templateUrl: './color-palette.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./color-palette.component.scss']
 })
 export class ColorPaletteComponent implements OnInit {

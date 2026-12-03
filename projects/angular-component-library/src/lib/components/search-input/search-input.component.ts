@@ -1,11 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-    Component,
-    ChangeDetectionStrategy,
-    input,
-    model,
-    computed
-} from '@angular/core';
+import { Component, input, model, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -36,7 +30,6 @@ import { Icons } from '../../model/icons';
     },
     imports: [CommonModule, FontAwesomeModule, FormsModule],
     templateUrl: './search-input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./search-input.component.scss']
 })
 export class SearchInputComponent {
