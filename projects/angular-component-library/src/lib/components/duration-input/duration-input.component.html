@@ -9,6 +9,7 @@
                 type="number"
                 min="0"
                 [(ngModel)]="days"
+                [ngModelOptions]="{ standalone: true }"
                 (change)="durationChanged()" />
         }
         @if (mode() === modes.READ) {
@@ -26,6 +27,7 @@
                 type="number"
                 min="0"
                 [(ngModel)]="hours"
+                [ngModelOptions]="{ standalone: true }"
                 (change)="durationChanged()" />
         }
         @if (mode() === modes.READ) {
@@ -43,6 +45,7 @@
                 type="number"
                 min="0"
                 [(ngModel)]="minutes"
+                [ngModelOptions]="{ standalone: true }"
                 (change)="durationChanged()" />
         }
         @if (mode() === modes.READ) {

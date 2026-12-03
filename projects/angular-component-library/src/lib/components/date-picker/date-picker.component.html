@@ -6,6 +6,7 @@
         [attr.aria-label]="'date-input'"
         type="date"
         [ngModel]="currentDate() | date: 'yyyy-MM-dd'"
+        [ngModelOptions]="{ standalone: true }"
         (ngModelChange)="changeDate($event)" />
     @if (showOverlayBtn) {
         <button

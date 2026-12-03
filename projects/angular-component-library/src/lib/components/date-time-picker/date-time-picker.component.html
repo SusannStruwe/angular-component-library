@@ -9,7 +9,8 @@
             [attr.aria-label]="'date-time-input'"
             id="date-time-input-{{ randomId() }}"
             type="datetime-local"
-            [(ngModel)]="currentDate" />
+            [(ngModel)]="currentDate"
+            [ngModelOptions]="{ standalone: true }" />
         @if (showOverlayBtn) {
             <button
                 type="button"

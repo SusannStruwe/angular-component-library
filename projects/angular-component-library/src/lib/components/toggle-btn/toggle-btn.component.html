@@ -11,6 +11,7 @@
         class="checkbox"
         [attr.aria-label]="'toggle-btn'"
         [disabled]="isDisabled()"
-        [(ngModel)]="checked" />
+        [(ngModel)]="checked"
+        [ngModelOptions]="{ standalone: true }" />
     <div class="track"></div>
 </div>
