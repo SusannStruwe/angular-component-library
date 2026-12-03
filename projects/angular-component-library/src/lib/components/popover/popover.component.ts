@@ -1,4 +1,9 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import {
+    Component,
+    ChangeDetectionStrategy,
+    input,
+    linkedSignal
+} from '@angular/core';
 
 /**
  * Component to create and show popover.
@@ -25,14 +30,15 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
     styleUrls: ['./popover.component.scss']
 })
 export class PopoverComponent {
-    @Input() alignmentRight = false;
-    @Input() show = false;
-    @Input() maxWidth = '450px';
+    readonly alignmentRight = input(false);
+    readonly show = input(false);
+    readonly currentShow = linkedSignal(() => this.show());
+    readonly maxWidth = input('450px');
 
     /**
      * Toggle show state
      */
     togglePopover(): void {
-        this.show = !this.show;
+        this.currentShow.set(!this.currentShow());
     }
 }

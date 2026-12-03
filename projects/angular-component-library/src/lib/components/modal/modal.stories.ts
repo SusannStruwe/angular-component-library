@@ -26,7 +26,10 @@ You can subcsribe to the following events:
 
 ... like this:
 
-\`this.subscriptionOnConfirm = this.modalService.onConfirm$.subscribe((modalId) => {
+\`private readonly destroyRef = inject(DestroyRef);
+
+// In a method: subscriptions end automatically when the component is destroyed.
+this.modalService.onConfirm$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((modalId) => {
         if (modalId === this.modalId) {
                 ... do something
             this.modalService.closeModal(this.modalId);
@@ -36,6 +39,8 @@ You can subcsribe to the following events:
 \`
 
 Note: You have to close the modal after confirmation!
+
+Import DestroyRef and inject from @angular/core, and takeUntilDestroyed from @angular/core/rxjs-interop.
 
 
 A few examples are shown in the following:

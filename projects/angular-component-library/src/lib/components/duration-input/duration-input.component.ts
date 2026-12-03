@@ -1,10 +1,11 @@
 import {
     Component,
-    EventEmitter,
-    Input,
     OnChanges,
-    Output,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    output,
+    input,
+    linkedSignal,
+    model
 } from '@angular/core';
 import {
     FormControl,
@@ -43,12 +44,13 @@ import { EditMode } from '../../model/edit-mode.enum';
     styleUrls: ['./duration-input.component.scss']
 })
 export class DurationInputComponent implements OnChanges {
-    @Input() seconds: string | number = 0;
-    @Input() mode: EditMode = EditMode.WRITE;
-    @Input() maxDuration?: number;
-    @Input() height?: number;
+    readonly seconds = input<string | number>(0);
+    readonly currentSeconds = linkedSignal(() => this.seconds());
+    readonly mode = input<EditMode>(EditMode.WRITE);
+    readonly maxDuration = input<number>();
+    readonly height = input<number>();
 
-    @Output() secondsChange = new EventEmitter<number>();
+    readonly secondsChange = output<number>();
 
     minutes = 0;
     hours = 0;
@@ -79,12 +81,13 @@ export class DurationInputComponent implements OnChanges {
     numSeconds = 0;
 
     ngOnChanges(): void {
-        if (this.seconds) {
-            this.numSeconds = this.seconds as number;
-            this.days = Math.floor((this.seconds as number) / 60 / 60 / 24);
+        const seconds = this.currentSeconds();
+        if (seconds) {
+            this.numSeconds = seconds as number;
+            this.days = Math.floor((seconds as number) / 60 / 60 / 24);
             this.hours =
-                Math.floor((this.seconds as number) / 3600) - this.days * 24;
-            this.minutes = Math.floor(((this.seconds as number) % 3600) / 60);
+                Math.floor((seconds as number) / 3600) - this.days * 24;
+            this.minutes = Math.floor(((seconds as number) % 3600) / 60);
         }
     }
 
@@ -96,14 +99,13 @@ export class DurationInputComponent implements OnChanges {
         const hourToSeconds = Math.floor(this.hours * 3600);
         const minutesToSeconds = Math.floor(this.minutes * 60);
 
-        this.seconds = dayToSeconds + hourToSeconds + minutesToSeconds;
-
-        if (this.maxDuration && this.seconds > this.maxDuration) {
-            this.seconds = this.maxDuration;
+        let seconds = dayToSeconds + hourToSeconds + minutesToSeconds;
+        const maxDuration = this.maxDuration();
+        if (maxDuration && seconds > maxDuration) {
+            seconds = maxDuration;
         }
-
-        this.numSeconds = this.seconds;
-
-        this.secondsChange.emit(this.seconds);
+        this.currentSeconds.set(seconds);
+        this.numSeconds = seconds;
+        this.secondsChange.emit(seconds);
     }
 }

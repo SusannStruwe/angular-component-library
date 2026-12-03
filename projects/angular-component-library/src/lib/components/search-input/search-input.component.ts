@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import {
     Component,
-    EventEmitter,
-    HostBinding,
-    Input,
-    Output,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    model,
+    computed
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -32,48 +31,41 @@ import { Icons } from '../../model/icons';
  */
 @Component({
     selector: 'search-input-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule, FormsModule],
     templateUrl: './search-input.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./search-input.component.scss']
 })
 export class SearchInputComponent {
-    @Input() filter = '';
-    /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass?: string;
-    /** @deprecated Use customClass instead. */
-    @Input() classStyles?: string;
-    @Input() placeholderText? = '';
+    readonly filter = model('');
 
-    @Output() filterChange = new EventEmitter<string>();
+    /** Optional custom CSS classes for project-specific styling. */
+    readonly customClass = input<string>();
+    /** @deprecated Use customClass instead. */
+    readonly classStyles = input<string>();
+    readonly placeholderText = input<string | undefined>('');
 
     faMagnifyingGlass: IconDefinition = Icons.faMagnifyingGlass;
     faCloseCircle: IconDefinition = Icons.faCircleXmark;
 
     randomId: string = Math.floor(Math.random() * 16777215).toString(16);
 
-    get customClassName(): string {
-        return this.customClass ?? this.classStyles ?? '';
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() ?? this.classStyles() ?? '';
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
-
-    /**
-     * Filter string has changed
-     */
-    filterChanged(): void {
-        this.filterChange.emit(this.filter);
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 
     /**
      * Clear filter
      */
     clearFilter(event: Event): void {
         event.stopPropagation();
-        this.filter = '';
-        this.filterChange.emit(this.filter);
+        this.filter.set('');
     }
 }

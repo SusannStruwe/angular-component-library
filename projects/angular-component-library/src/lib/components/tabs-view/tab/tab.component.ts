@@ -1,8 +1,10 @@
 import {
     Component,
-    HostBinding,
-    Input,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    linkedSignal,
+    computed,
+    model
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -31,27 +33,30 @@ import { CommonModule } from '@angular/common';
  */
 @Component({
     selector: 'tab-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule],
     templateUrl: './tab.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./tab.component.scss']
 })
 export class TabComponent {
-    @Input() tabTitle: TabViewType = TabViewType.PRODUCTION;
-    @Input() tabIcon?: IconDefinition;
-    @Input() active = false;
-    @Input() tooltip = '';
+    readonly tabTitle = input<TabViewType>(TabViewType.PRODUCTION);
+    readonly tabIcon = input<IconDefinition>();
+    readonly active = input(false);
+    readonly currentActive = linkedSignal(() => this.active());
+    readonly tooltip = input('');
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass: string = '';
+    readonly customClass = input<string>('');
     /** @deprecated Use customClass instead. */
-    @Input() classStyle: string = '';
+    readonly classStyle = input<string>('');
 
-    get customClassName(): string {
-        return this.customClass || this.classStyle;
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() || this.classStyle();
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 }

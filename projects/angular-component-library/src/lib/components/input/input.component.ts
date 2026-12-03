@@ -1,11 +1,10 @@
 import { CommonModule } from '@angular/common';
 import {
     Component,
-    EventEmitter,
-    HostBinding,
-    Input,
-    Output,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    model,
+    computed
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -33,39 +32,33 @@ import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
  */
 @Component({
     selector: 'input-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule, FormsModule],
     templateUrl: './input.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./input.component.scss']
 })
 export class InputComponent {
-    @Input() input: string | number = '';
-    /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass?: string;
-    /** @deprecated Use customClass instead. */
-    @Input() classStyles?: string;
-    @Input() placeholderText? = '';
-    @Input() type = 'text';
-    @Input() width = '160px';
-    @Input() icon?: IconDefinition;
+    readonly input = model<string | number>('');
 
-    @Output() inputChange = new EventEmitter<string | number>();
+    /** Optional custom CSS classes for project-specific styling. */
+    readonly customClass = input<string>();
+    /** @deprecated Use customClass instead. */
+    readonly classStyles = input<string>();
+    readonly placeholderText = input<string | undefined>('');
+    readonly type = input('text');
+    readonly width = input('160px');
+    readonly icon = input<IconDefinition>();
 
     randomId: string = Math.floor(Math.random() * 16777215).toString(16);
 
-    get customClassName(): string {
-        return this.customClass ?? this.classStyles ?? '';
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() ?? this.classStyles() ?? '';
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
-
-    /**
-     * Input string has changed
-     */
-    inputChanged(): void {
-        this.inputChange.emit(this.input);
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 }

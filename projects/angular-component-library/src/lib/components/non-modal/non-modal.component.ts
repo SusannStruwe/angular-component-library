@@ -2,12 +2,13 @@ import { CommonModule } from '@angular/common';
 import {
     Component,
     ElementRef,
-    Input,
     OnDestroy,
     OnInit,
-    ViewChild,
     inject,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    viewChild,
+    model
 } from '@angular/core';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -50,12 +51,12 @@ export class NonModalComponent implements OnInit, OnDestroy {
     private modalService = inject(ModalService);
     private el = inject(ElementRef);
 
-    @Input() id: string = '';
-    @Input() title = ' ';
-    @Input() sizeClass = 'm';
+    readonly id = input<string>('');
+    readonly title = input(' ');
+    readonly sizeClass = input('m');
 
-    @ViewChild('nonModalContent')
-    nonModalContentRef?: ElementRef<HTMLDivElement>;
+    readonly nonModalContentRef =
+        viewChild<ElementRef<HTMLDivElement>>('nonModalContent');
 
     modalResult: typeof ModalResult = ModalResult;
 
@@ -68,7 +69,7 @@ export class NonModalComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        if (!this.id) {
+        if (!this.id()) {
             console.error('modal must have an id');
             return;
         }
@@ -77,7 +78,7 @@ export class NonModalComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.modalService.removeNonModal(this.id);
+        this.modalService.removeNonModal(this.id());
         this.element.remove();
     }
 
@@ -93,11 +94,12 @@ export class NonModalComponent implements OnInit, OnDestroy {
      * @param reason
      */
     close(): void {
-        this.modalService.closeNonModal(this.id);
+        this.modalService.closeNonModal(this.id());
         this.element.style.display = 'none';
 
-        if (this.nonModalContentRef?.nativeElement.style.transform) {
-            this.nonModalContentRef.nativeElement.style.transform = 'initial';
+        const nonModalContentRef = this.nonModalContentRef();
+        if (nonModalContentRef?.nativeElement.style.transform) {
+            nonModalContentRef.nativeElement.style.transform = 'initial';
         }
     }
 

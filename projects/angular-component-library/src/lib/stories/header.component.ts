@@ -1,9 +1,8 @@
 import {
     Component,
-    Input,
-    Output,
-    EventEmitter,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    output,
+    input
 } from '@angular/core';
 
 import { ButtonComponent } from './button.component';
@@ -35,13 +34,13 @@ import type { User } from './user';
                 <h1>Acme</h1>
             </div>
             <div>
-                @if (user) {
+                @if (user()) {
                     <div>
                         <span class="welcome">
-                            Welcome, <b>{{ user.name }}</b
+                            Welcome, <b>{{ user().name }}</b
                             >!
                         </span>
-                        @if (user) {
+                        @if (user()) {
                             <storybook-button
                                 size="small"
                                 (clickBtn)="logout.emit($event)"
@@ -49,16 +48,16 @@ import type { User } from './user';
                         }
                     </div>
                 }
-                @if (!user) {
+                @if (!user()) {
                     <div>
-                        @if (!user) {
+                        @if (!user()) {
                             <storybook-button
                                 size="small"
                                 class="margin-left"
                                 (clickBtn)="login.emit($event)"
                                 label="Log in"></storybook-button>
                         }
-                        @if (!user) {
+                        @if (!user()) {
                             <storybook-button
                                 size="small"
                                 [primary]="true"
@@ -75,15 +74,11 @@ import type { User } from './user';
     styleUrls: ['./header.css']
 })
 export class HeaderComponent {
-    @Input()
-    user: User | null = null;
+    readonly user = input<User | null>(null);
 
-    @Output()
-    login = new EventEmitter<Event>();
+    readonly login = output<Event>();
 
-    @Output()
-    logout = new EventEmitter<Event>();
+    readonly logout = output<Event>();
 
-    @Output()
-    createAccount = new EventEmitter<Event>();
+    readonly createAccount = output<Event>();
 }

@@ -25,7 +25,7 @@ describe('CircleBtnComponent', () => {
     });
 
     it('should show fa-icon check', () => {
-        component.faIcon = Icons.faCheck;
+        fixture.componentRef.setInput('faIcon', Icons.faCheck);
         fixture.detectChanges();
 
         expect(

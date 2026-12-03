@@ -1,4 +1,9 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import {
+    Component,
+    ChangeDetectionStrategy,
+    input,
+    model
+} from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { TranslateModule } from '@ngx-translate/core';
@@ -25,7 +30,7 @@ import { Icons } from '../../model/icons';
     styleUrls: ['./no-data.component.scss']
 })
 export class NoDataComponent {
-    @Input() translationKey = 'general.noData';
+    readonly translationKey = input('general.noData');
 
     faCircleInfo: IconDefinition = Icons.faCircleInfo;
 }

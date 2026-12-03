@@ -25,7 +25,7 @@ describe('BorderlessBtnComponent', () => {
     });
 
     it('should show button text', () => {
-        component.label = 'Start';
+        fixture.componentRef.setInput('label', 'Start');
         fixture.detectChanges();
 
         const btnText = fixture.debugElement.query(
@@ -35,7 +35,7 @@ describe('BorderlessBtnComponent', () => {
     });
 
     it('should show fa-icon check', () => {
-        component.faIcon = Icons.faCheck;
+        fixture.componentRef.setInput('faIcon', Icons.faCheck);
         fixture.detectChanges();
 
         expect(
@@ -50,7 +50,7 @@ describe('BorderlessBtnComponent', () => {
     });
 
     it('should be disabled', () => {
-        component.isDisabled = true;
+        fixture.componentRef.setInput('isDisabled', true);
         fixture.detectChanges();
 
         const button = fixture.debugElement.query(
@@ -65,7 +65,7 @@ describe('BorderlessBtnComponent', () => {
 
         expect(styles.backgroundColor).toEqual('rgba(0, 0, 0, 0)');
 
-        /* component.isActive = true;
+        /* fixture.componentRef.setInput('isActive', true);
         fixture.detectChanges();
 
         expect(styles.backgroundColor).not.toEqual('rgba(0, 0, 0, 0)');*/

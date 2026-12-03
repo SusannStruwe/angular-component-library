@@ -1,68 +1,68 @@
-@if (selectedItem) {
+@if (currentSelectedItem(); as selected) {
     <div
         class="flex"
         (clickOutside)="handleClickOutside()"
-        [ngClass]="[show ? 'selected' : '', appearanceClass ?? '']">
+        [ngClass]="[show() ? 'selected' : '', appearanceClass() ?? '']">
         <button
             id="select-component"
             #btn
             type="button"
-            [ngClass]="[show ? 'selected' : '', appearanceClass ?? '']"
+            [ngClass]="[show() ? 'selected' : '', appearanceClass() ?? '']"
             [attr.title]="'Select'"
             [attr.aria-label]="'Select'"
             [attr.aria-haspopup]="'menu'"
-            [attr.aria-expanded]="show"
-            [style.max-width]="width ?? ''"
-            [style.min-width]="width ?? ''"
-            [style.width]="width ?? ''"
+            [attr.aria-expanded]="show()"
+            [style.max-width]="width() ?? ''"
+            [style.min-width]="width() ?? ''"
+            [style.width]="width() ?? ''"
             (click)="toggleMenu()">
-            @if (faIconBefore) {
+            @if (faIconBefore()) {
                 <span class="icon-before">
-                    <fa-icon [icon]="faIconBefore"></fa-icon>
+                    <fa-icon [icon]="faIconBefore()"></fa-icon>
                 </span>
             }
-            @if (label) {
-                <span class="label-before">{{ label }}</span>
+            @if (label()) {
+                <span class="label-before">{{ label() }}</span>
             }
-            @if (selectedItem.text || selectedItem.displayBtnText) {
+            @if (selected.text || selected.displayBtnText) {
                 <span class="select-text">
-                    {{ selectedItem.displayBtnText ?? selectedItem.text }}</span
+                    {{ selected.displayBtnText ?? selected.text }}</span
                 >
             }
             <span>
-                <fa-icon [icon]="faIcon"> </fa-icon>
+                <fa-icon [icon]="faIcon()"> </fa-icon>
             </span>
         </button>
         <div
             #menu
             class="menu popup-shadow"
-            [class.show]="show"
-            [class.hide]="!show"
-            [style.width]="width"
-            [style.max-height]="menuHeight"
+            [class.show]="show()"
+            [class.hide]="!show()"
+            [style.width]="width()"
+            [style.max-height]="menuHeight()"
             [ngClass]="alignmentLeft() ? 'left' : 'right'">
-            @if (withFilter) {
+            @if (withFilter()) {
                 <search-input-component
                     [style.margin.em]="'0.25'"
                     [customClass]="'full-width no-radius'"
-                    [placeholderText]="filterPlaceholder"
+                    [placeholderText]="filterPlaceholder()"
                     [(filter)]="filter"
                     (filterChange)="filterAndSort()">
                 </search-input-component>
             }
             <ul tabindex="0">
-                @if (withBlankOption) {
+                @if (withBlankOption()) {
                     <li
                         role="button"
                         tabindex="0"
                         (keydown.enter)="selectEmptyElement()"
                         (keydown.space)="selectEmptyElement()"
                         (click)="selectEmptyElement()"
-                        [class.active]="'' === selectedItem.text">
+                        [class.active]="'' === selected.text">
                         <span class="text"></span>
                     </li>
                 }
-                @for (item of items; track i; let i = $index) {
+                @for (item of currentItems(); track i; let i = $index) {
                     <li
                         id="s-item-{{ i }}"
                         role="button"
@@ -74,8 +74,8 @@
                             item.icon && item.localTimestamp ? 'grid' : 'flex'
                         "
                         [class.active]="
-                            item.text === selectedItem.text &&
-                            item.localTimestamp === selectedItem.localTimestamp
+                            item.text === selected.text &&
+                            item.localTimestamp === selected.localTimestamp
                         ">
                         @if (item.icon) {
                             <fa-icon [icon]="item.icon"></fa-icon>

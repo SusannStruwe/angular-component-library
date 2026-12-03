@@ -1,10 +1,4 @@
-import {
-    Directive,
-    EventEmitter,
-    HostBinding,
-    HostListener,
-    Output
-} from '@angular/core';
+import { Directive, output } from '@angular/core';
 
 /**
  * Directive to handle droped file event in dropzone
@@ -15,16 +9,24 @@ import {
  * ```
  */
 @Directive({
-    selector: '[dragDropFile]'
+    selector: '[dragDropFile]',
+    host: {
+        '[style.border]': 'borderStyle',
+        '[style.border-color]': 'borderColor',
+        '[style.border-radius]': 'borderRadius',
+        '(dragover)': 'onDragOver($event)',
+        '(dragleave)': 'onDragLeave($event)',
+        '(drop)': 'onDrop($event)'
+    }
 })
 export class FileDragNDropDirective {
-    @Output() filesChangeEmitter: EventEmitter<File[]> = new EventEmitter();
+    readonly filesChangeEmitter = output<File[]>();
 
-    @HostBinding('style.border') borderStyle = '2px dashed';
-    @HostBinding('style.border-color') borderColor = '#aaa';
-    @HostBinding('style.border-radius') borderRadius = '3px';
+    borderStyle = '2px dashed';
+    borderColor = '#aaa';
+    borderRadius = '3px';
 
-    @HostListener('dragover', ['$event']) public onDragOver(evt: Event) {
+    public onDragOver(evt: Event) {
         evt.preventDefault();
         evt.stopPropagation();
 
@@ -34,14 +36,14 @@ export class FileDragNDropDirective {
         this.borderStyle = '2px solid';
     }
 
-    @HostListener('dragleave', ['$event']) public onDragLeave(evt: Event) {
+    public onDragLeave(evt: Event) {
         evt.preventDefault();
         evt.stopPropagation();
         this.borderColor = '#aaa';
         this.borderStyle = '2px dashed';
     }
 
-    @HostListener('drop', ['$event']) public onDrop(evt: any) {
+    public onDrop(evt: any) {
         evt.preventDefault();
         evt.stopPropagation();
         this.borderColor = '#aaa';

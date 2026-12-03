@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import {
     Component,
-    HostBinding,
-    Input,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    computed,
+    model
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -46,53 +47,59 @@ function isBorderedBtnAppearance(
  */
 @Component({
     selector: 'bordered-btn-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule],
     templateUrl: './bordered-btn.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./bordered-btn.component.scss']
 })
 export class BorderedBtnComponent {
-    @Input() type: 'button' | 'submit' | 'reset' = 'button';
-    @Input() ariaLabel: string = 'no-title';
-    @Input() label?: string;
-    @Input() faIcon?: IconDefinition;
-    @Input() showIcon = true;
-    @Input() isDisabled?: boolean = false;
+    readonly type = input<'button' | 'submit' | 'reset'>('button');
+    readonly ariaLabel = input<string>('no-title');
+    readonly label = input<string>();
+    readonly faIcon = input<IconDefinition>();
+    readonly showIcon = input(true);
+    readonly isDisabled = input<boolean | undefined>(false);
     /** Built-in appearance variant of the component. */
-    @Input() appearance: BorderedBtnAppearance = 'default';
+    readonly appearance = input<BorderedBtnAppearance>('default');
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass?: string = '';
+    readonly customClass = input<string | undefined>('');
     /** @deprecated Use appearance or customClass instead. */
-    @Input() classStyle?: string = '';
+    readonly classStyle = input<string | undefined>('');
     // example --> filling or shining
-    @Input() hoverStyle = HoverStyle.SIMPLE;
+    readonly hoverStyle = input(HoverStyle.SIMPLE);
     // example --> spin or not
-    @Input() isSpinning = false;
+    readonly isSpinning = input(false);
     // example --> active or not
-    @Input() isActive?: boolean;
+    readonly isActive = input<boolean>();
     // example --> 100% or not
-    @Input() width?: string;
+    readonly width = input<string>();
 
-    get appearanceClass(): string {
-        if (this.appearance !== 'default') {
-            return this.appearance;
+    readonly appearanceClass = computed(() => {
+        const appearance = this.appearance();
+        if (appearance !== 'default') {
+            return appearance;
         }
 
-        return isBorderedBtnAppearance(this.classStyle) ? this.classStyle : '';
-    }
+        const classStyle = this.classStyle();
+        return isBorderedBtnAppearance(classStyle) ? classStyle : '';
+    });
 
-    get customClassName(): string {
-        if (this.customClass) {
-            return this.customClass;
+    readonly customClassName = computed(() => {
+        const customClass = this.customClass();
+        if (customClass) {
+            return customClass;
         }
 
-        return this.classStyle && !isBorderedBtnAppearance(this.classStyle)
-            ? this.classStyle
+        const classStyle = this.classStyle();
+        return classStyle && !isBorderedBtnAppearance(classStyle)
+            ? classStyle
             : '';
-    }
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 }

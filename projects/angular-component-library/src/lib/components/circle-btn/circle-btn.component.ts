@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import {
     Component,
-    HostBinding,
-    Input,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    computed
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -33,38 +33,40 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
  */
 @Component({
     selector: 'circle-btn-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule],
     templateUrl: './circle-btn.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./circle-btn.component.scss']
 })
 export class CircleBtnComponent {
-    @Input() ariaLabel: string = 'circle-btn';
+    readonly ariaLabel = input<string>('circle-btn');
 
-    @Input() faIcon?: IconDefinition;
+    readonly faIcon = input<IconDefinition>();
 
-    @Input() isDisabled?: boolean;
+    readonly isDisabled = input<boolean>();
     // example --> spin or not
-    @Input() isSpinning = false;
+    readonly isSpinning = input(false);
     // example --> active or not
-    @Input() isActive?: boolean;
+    readonly isActive = input<boolean>();
 
-    @Input() backgroundColor?: string;
+    readonly backgroundColor = input<string>();
 
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass?: string = '';
+    readonly customClass = input<string | undefined>('');
     /** @deprecated Use customClass instead. */
-    @Input() classStyle?: string = '';
+    readonly classStyle = input<string | undefined>('');
 
     // example --> 100% or not
-    @Input() width?: string;
+    readonly width = input<string>();
 
-    get customClassName(): string {
-        return this.customClass ?? this.classStyle ?? '';
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() ?? this.classStyle() ?? '';
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 }

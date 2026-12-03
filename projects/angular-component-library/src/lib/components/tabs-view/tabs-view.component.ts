@@ -1,11 +1,9 @@
 import {
     AfterContentInit,
     Component,
-    ContentChildren,
-    EventEmitter,
-    Output,
-    QueryList,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    output,
+    contentChildren
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TabComponent } from './tab/tab.component';
@@ -56,22 +54,23 @@ export const templateMock = `   <tabs-view-component [style.width.px]="200" [sty
     styleUrls: ['./tabs-view.component.scss']
 })
 export class TabsViewComponent implements AfterContentInit {
-    @ContentChildren(TabComponent) tabs?: QueryList<TabComponent>;
+    readonly tabs = contentChildren(TabComponent);
 
-    @Output() selectedTabChanged = new EventEmitter<string>();
+    readonly selectedTabChanged = output<string>();
 
     ngAfterContentInit() {
-        const actives = this.tabs?.filter((tab) => tab.active);
-        if (this.tabs && (!actives || actives.length === 0)) {
-            this.selectTab(this.tabs?.first);
+        const tabs = this.tabs();
+        const firstTab = tabs[0];
+        if (firstTab && !tabs.some((tab) => tab.currentActive())) {
+            this.selectTab(firstTab);
         }
     }
 
     selectTab(tab: TabComponent): void {
-        this.tabs?.forEach((tab) => {
-            tab.active = false;
+        this.tabs().forEach((tab) => {
+            tab.currentActive.set(false);
         });
-        tab.active = true;
-        this.selectedTabChanged.emit(tab.tabTitle);
+        tab.currentActive.set(true);
+        this.selectedTabChanged.emit(tab.tabTitle());
     }
 }

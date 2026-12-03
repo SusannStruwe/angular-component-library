@@ -1,12 +1,4 @@
-import {
-    Directive,
-    ElementRef,
-    EventEmitter,
-    HostListener,
-    Input,
-    Output,
-    inject
-} from '@angular/core';
+import { Directive, ElementRef, inject, output, input } from '@angular/core';
 
 /**
  * Attribute Directive to resize column
@@ -20,20 +12,22 @@ import {
  */
 
 @Directive({
-    selector: '[resizableColumn]'
+    selector: '[resizableColumn]',
+    host: {
+        '(pointerdown)': 'onPointerDown($event)'
+    }
 })
 export class ResizableColumnDirective {
     private el = inject(ElementRef);
 
-    @Input() columnKey!: string;
-    @Output() resizeStart = new EventEmitter<{
+    readonly columnKey = input.required<string>();
+    readonly resizeStart = output<{
         column: string;
         startX: number;
     }>();
 
     resizing = false;
 
-    @HostListener('pointerdown', ['$event'])
     onPointerDown(event: PointerEvent) {
         if (!(event.target as HTMLElement).classList.contains('resizer'))
             return;
@@ -43,7 +37,7 @@ export class ResizableColumnDirective {
 
         this.resizing = true;
         this.resizeStart.emit({
-            column: this.columnKey,
+            column: this.columnKey(),
             startX: event.clientX
         });
     }

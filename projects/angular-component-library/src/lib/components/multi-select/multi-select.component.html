@@ -5,22 +5,22 @@
         [attr.aria-label]="'multi-select'"
         [attr.aria-haspopup]="'menu'"
         [attr.aria-expanded]="show"
-        [style.background-color]="backgroundColor"
-        [style.border-color]="backgroundColor"
-        [class.no-padding]="noPadding"
+        [style.background-color]="backgroundColor()"
+        [style.border-color]="backgroundColor()"
+        [class.no-padding]="noPadding()"
         [class.selected]="show"
-        [class.colored]="hasCustomBackground"
+        [class.colored]="hasCustomBackground()"
         (click)="toggleFilter()">
-        @if (label) {
-            <span class="label">{{ label }}</span>
+        @if (label()) {
+            <span class="label">{{ label() }}</span>
         }
-        <span class="actions" [class.with-label]="!!label">
+        <span class="actions" [class.with-label]="!!label()">
             @if (selectedItems.length !== 0) {
                 <span class="count-badge">{{ selectedItems.length }}</span>
             }
-            @if (faIcon) {
+            @if (faIcon()) {
                 <span class="icon-slot">
-                    <fa-icon [icon]="faIcon"></fa-icon>
+                    <fa-icon [icon]="faIcon()"></fa-icon>
                 </span>
             }
         </span>
@@ -32,11 +32,11 @@
         [class.show]="show"
         [class.hide]="!show"
         [ngClass]="alignmentLeft() ? 'left' : 'right'">
-        @if (withFilter) {
+        @if (withFilter()) {
             <search-input-component
                 [style.margin.em]="'0.25'"
                 [customClass]="'full-width no-radius'"
-                [placeholderText]="filterPlaceholder"
+                [placeholderText]="filterPlaceholder()"
                 [(filter)]="filter"
                 (filterChange)="filterAndSort()">
             </search-input-component>
@@ -60,7 +60,7 @@
             }
         </ul>
         <ul [style.max-height.px]="300" tabindex="0">
-            @for (item of items; track i; let i = $index) {
+            @for (item of currentItems(); track i; let i = $index) {
                 <li
                     role="button"
                     tabindex="0"

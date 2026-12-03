@@ -1,22 +1,22 @@
 <div
     class="flex"
     (clickOutside)="handleClickOutside()"
-    [ngClass]="[show ? 'selected' : '', customClassName]">
+    [ngClass]="[show ? 'selected' : '', customClassName()]">
     <button
         #btn
         [ngClass]="[show ? 'selected' : '']"
-        [attr.title]="ariaLabel"
-        [attr.aria-label]="ariaLabel"
+        [attr.title]="ariaLabel()"
+        [attr.aria-label]="ariaLabel()"
         [attr.aria-haspopup]="'menu'"
         [attr.aria-expanded]="show"
         (click)="toggleMenu()"
-        [style.justify-content]="label ? 'space-between' : 'center'">
-        @if (label) {
-            <span>{{ label }}</span>
+        [style.justify-content]="label() ? 'space-between' : 'center'">
+        @if (label()) {
+            <span>{{ label() }}</span>
         }
-        <span [style.padding-left.px]="label ? 5 : 10">
-            @if (faIcon) {
-                <fa-icon [icon]="faIcon"></fa-icon>
+        <span [style.padding-left.px]="label() ? 5 : 10">
+            @if (faIcon()) {
+                <fa-icon [icon]="faIcon()"></fa-icon>
             }
         </span>
     </button>
@@ -27,7 +27,7 @@
         [class.hide]="!show"
         [ngClass]="alignmentLeft() ? 'left' : 'right'">
         <ul>
-            @for (item of items; track item) {
+            @for (item of items(); track item) {
                 <li
                     role="button"
                     tabindex="0"

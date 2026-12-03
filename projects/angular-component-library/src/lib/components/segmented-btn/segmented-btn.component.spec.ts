@@ -29,8 +29,8 @@ describe('SegmentedBtnComponent', () => {
     });
 
     it('should have 3 buttons', () => {
-        component.btnArray = btnArray;
-        component.activeBtn = activeBtn;
+        fixture.componentRef.setInput('btnArray', btnArray);
+        fixture.componentRef.setInput('activeBtn', activeBtn);
 
         fixture.detectChanges();
 

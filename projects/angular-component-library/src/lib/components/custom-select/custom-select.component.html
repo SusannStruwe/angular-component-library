@@ -6,7 +6,7 @@
     <div
         #menu
         class="menu shadow"
-        [class.show]="show"
+        [class.show]="show()"
         [style.top.px]="getBtnHeight()"
         [ngClass]="aligmentLeft() ? 'left' : 'right'">
         <ng-content select="[body]"></ng-content>

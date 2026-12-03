@@ -1,14 +1,16 @@
 import { CommonModule } from '@angular/common';
 import {
-    ChangeDetectionStrategy,
     Component,
     ElementRef,
-    EventEmitter,
-    Input,
     OnChanges,
     OnInit,
-    Output,
-    ViewChild
+    output,
+    input,
+    linkedSignal,
+    viewChild,
+    model,
+    computed,
+    ChangeDetectionStrategy
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -64,56 +66,58 @@ import { SelectAppearance } from '../../model/select-appearance.type';
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SelectComponent implements OnInit, OnChanges {
-    @Input() items: SelectItem[] = [];
-    @Input() selectedItem?: SelectItem;
-    @Input() label = '';
-    @Input() faIcon: IconDefinition = Icons.faChevronDown;
-    @Input() faIconBefore?: IconDefinition;
-    @Input() withFilter?: boolean;
-    @Input() filterPlaceholder?: string;
+    readonly items = input<SelectItem[]>([]);
+    readonly currentItems = linkedSignal(() => this.items());
+    readonly selectedItem = input<SelectItem>();
+    readonly currentSelectedItem = linkedSignal(() => this.selectedItem());
+    readonly label = input('');
+    readonly faIcon = input<IconDefinition>(Icons.faChevronDown);
+    readonly faIconBefore = input<IconDefinition>();
+    readonly withFilter = input<boolean>();
+    readonly filterPlaceholder = input<string>();
     /** Built-in appearance variant of the component. */
-    @Input() appearance?: SelectAppearance;
+    readonly appearance = input<SelectAppearance>();
     /** @deprecated Use appearance instead. */
-    @Input() classStyle?: SelectAppearance;
-    @Input() withBlankOption = false;
-    @Input() withDeselect = true;
-    @Input() show? = false;
-    @Input() width?: string;
-    @Input() menuHeight = '500px';
+    readonly classStyle = input<SelectAppearance>();
+    readonly withBlankOption = input(false);
+    readonly withDeselect = input(true);
+    readonly show = model<boolean | undefined>(false);
 
-    @Output() showChange = new EventEmitter<boolean>();
-    @Output() itemSelected = new EventEmitter<SelectItem>();
+    readonly width = input<string>();
+    readonly menuHeight = input('500px');
 
-    @ViewChild('filterInput') filterInput?: ElementRef<HTMLDivElement>;
-    @ViewChild('btn') btn?: ElementRef<HTMLDivElement>;
-    @ViewChild('menu') menu?: ElementRef<HTMLDivElement>;
+    readonly itemSelected = output<SelectItem>();
+
+    readonly filterInput = viewChild<ElementRef<HTMLDivElement>>('filterInput');
+    readonly btn = viewChild<ElementRef<HTMLDivElement>>('btn');
+    readonly menu = viewChild<ElementRef<HTMLDivElement>>('menu');
 
     itemsBefore: SelectItem[] = [];
     filter = '';
 
-    get appearanceClass(): SelectAppearance | undefined {
-        return this.appearance ?? this.classStyle;
-    }
+    readonly appearanceClass = computed(() => {
+        return this.appearance() ?? this.classStyle();
+    });
 
     ngOnInit(): void {
-        this.itemsBefore = cloneDeep(this.items);
+        this.itemsBefore = cloneDeep(this.currentItems());
 
-        if (this.items.length === 1) {
-            this.selectedItem = this.items[0];
-            this.itemSelected.emit(this.selectedItem);
+        const items = this.currentItems();
+        if (items.length === 1) {
+            this.currentSelectedItem.set(items[0]);
+            this.itemSelected.emit(items[0]);
         }
     }
 
     ngOnChanges() {
-        this.itemsBefore = cloneDeep(this.items);
+        this.itemsBefore = cloneDeep(this.currentItems());
     }
 
     /**
      * Toggle show state of menu
      */
     toggleMenu(): void {
-        this.show = !this.show;
-        this.showChange.emit(this.show);
+        this.show.set(!this.show());
     }
 
     /**
@@ -121,8 +125,8 @@ export class SelectComponent implements OnInit, OnChanges {
      * @returns
      */
     alignmentLeft(): boolean {
-        const boundingMenu = this.menu?.nativeElement.getBoundingClientRect();
-        const boundingBtn = this.btn?.nativeElement.getBoundingClientRect();
+        const boundingMenu = this.menu()?.nativeElement.getBoundingClientRect();
+        const boundingBtn = this.btn()?.nativeElement.getBoundingClientRect();
 
         if (boundingBtn && boundingMenu) {
             const right = document.body.scrollWidth - boundingBtn.right;
@@ -137,9 +141,9 @@ export class SelectComponent implements OnInit, OnChanges {
      * Handles click outside of menu to close menu
      */
     handleClickOutside(): void {
-        if (this.show) {
-            this.show = !this.show;
-            this.showChange.emit(this.show);
+        const show = this.show();
+        if (show) {
+            this.show.set(!show);
         }
     }
 
@@ -152,22 +156,23 @@ export class SelectComponent implements OnInit, OnChanges {
             event.stopPropagation();
         }
 
-        if (this.selectedItem) {
+        const selectedItem = this.currentSelectedItem();
+        if (selectedItem) {
             if (
-                this.selectedItem.text === item.text &&
-                this.selectedItem.timestamp === item.timestamp &&
-                this.withDeselect
+                selectedItem.text === item.text &&
+                selectedItem.timestamp === item.timestamp &&
+                this.withDeselect()
             ) {
-                this.selectedItem = new SelectItem('');
+                this.currentSelectedItem.set(new SelectItem(''));
             } else {
-                this.selectedItem = item;
+                this.currentSelectedItem.set(item);
             }
 
-            this.itemSelected.emit(this.selectedItem);
+            this.itemSelected.emit(this.currentSelectedItem()!);
 
-            if (this.show) {
-                this.show = !this.show;
-                this.showChange.emit(this.show);
+            const show = this.show();
+            if (show) {
+                this.show.set(!show);
             }
         }
     }
@@ -177,13 +182,14 @@ export class SelectComponent implements OnInit, OnChanges {
      * @param item
      */
     selectEmptyElement(): void {
-        if (this.selectedItem) {
-            this.selectedItem.text = '';
-            this.itemSelected.emit(this.selectedItem);
+        const selectedItem = this.currentSelectedItem();
+        if (selectedItem) {
+            selectedItem.text = '';
+            this.itemSelected.emit(selectedItem);
 
-            if (this.show) {
-                this.show = !this.show;
-                this.showChange.emit(this.show);
+            const show = this.show();
+            if (show) {
+                this.show.set(!show);
             }
         }
     }
@@ -202,10 +208,12 @@ export class SelectComponent implements OnInit, OnChanges {
      * Filters list
      */
     filterAndSort(): void {
-        this.items = this.itemsBefore.filter(
-            (item: SelectItem) =>
-                !this.filter ||
-                item.text.toLowerCase().includes(this.filter.toLowerCase())
+        this.currentItems.set(
+            this.itemsBefore.filter(
+                (item: SelectItem) =>
+                    !this.filter ||
+                    item.text.toLowerCase().includes(this.filter.toLowerCase())
+            )
         );
     }
 }

@@ -34,7 +34,6 @@ export * from './lib/components/context-menu/context-menu.component';
 export * from './lib/components/popover/popover.component';
 export * from './lib/components/tabs-view/tabs-view.component';
 export * from './lib/components/tabs-view/tab/tab.component';
-export * from './lib/components/sass-helper.component';
 
 export * from './lib/services/modal.service';
 export * from './lib/services/loader.service';

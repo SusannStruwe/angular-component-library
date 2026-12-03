@@ -1,17 +1,17 @@
 <div class="datepicker" [class.with-overlay]="showOverlayBtn">
     <input
-        [attr.data-testid]="'date-input-' + randomId"
-        id="date-input-{{ randomId }}"
-        [style.display]="withInput ? 'block' : 'none'"
+        [attr.data-testid]="'date-input-' + randomId()"
+        id="date-input-{{ randomId() }}"
+        [style.display]="withInput() ? 'block' : 'none'"
         [attr.aria-label]="'date-input'"
         type="date"
-        [ngModel]="date | date: 'yyyy-MM-dd'"
-        (ngModelChange)="changeDate((date = $event))" />
+        [ngModel]="currentDate() | date: 'yyyy-MM-dd'"
+        (ngModelChange)="changeDate($event)" />
     @if (showOverlayBtn) {
         <button
             type="button"
             class="btn-overlay"
-            [style.position]="withInput ? 'absolute' : 'relative'"
+            [style.position]="withInput() ? 'absolute' : 'relative'"
             (click)="showDatePicker()">
             <fa-icon [icon]="faCalender"></fa-icon>
         </button>

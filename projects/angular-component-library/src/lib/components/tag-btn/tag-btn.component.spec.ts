@@ -18,7 +18,7 @@ describe('TagBtnComponent', () => {
         fixture = TestBed.createComponent(TagBtnComponent);
 
         component = fixture.componentInstance;
-        component.label = text;
+        fixture.componentRef.setInput('label', text);
 
         fixture.detectChanges();
     });

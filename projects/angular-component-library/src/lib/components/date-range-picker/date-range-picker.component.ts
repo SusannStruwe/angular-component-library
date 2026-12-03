@@ -1,16 +1,14 @@
 import {
     Component,
-    EventEmitter,
-    Input,
-    Output,
     inject,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    model
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition, faCalendar } from '@fortawesome/free-solid-svg-icons';
 import { Platform, PlatformModule } from '@angular/cdk/platform';
-import { parseISO } from 'date-fns';
 import { DatePickerComponent } from '../date-picker/date-picker.component';
 
 /**
@@ -48,17 +46,16 @@ import { DatePickerComponent } from '../date-picker/date-picker.component';
 export class DateRangePickerComponent {
     platform = inject(Platform);
 
-    @Input() startDate: Date = new Date();
-    @Input() endDate: Date = new Date();
-    @Input() randomIdStart?: string = Math.floor(
-        Math.random() * 16777215
-    ).toString(16);
-    @Input() randomIdEnd?: string = Math.floor(
-        Math.random() * 16777215
-    ).toString(16);
+    readonly startDate = model<Date>(new Date());
 
-    @Output() startDateChange = new EventEmitter<Date>();
-    @Output() endDateChange = new EventEmitter<Date>();
+    readonly endDate = model<Date>(new Date());
+
+    readonly randomIdStart = input<string | undefined>(
+        Math.floor(Math.random() * 16777215).toString(16)
+    );
+    readonly randomIdEnd = input<string | undefined>(
+        Math.floor(Math.random() * 16777215).toString(16)
+    );
 
     faCalender: IconDefinition = faCalendar;
     randomId: string = Math.floor(Math.random() * 16777215).toString(16);
@@ -66,20 +63,14 @@ export class DateRangePickerComponent {
     /**
      * Changes selected date
      */
-    startChanged(event: Event): void {
-        if (typeof this.startDate === 'string') {
-            this.startDate = parseISO(this.startDate);
-        }
-        this.startDateChange.emit(this.startDate);
+    startChanged(date: Date): void {
+        this.startDate.set(date);
     }
 
     /**
      * Changes selected date
      */
-    endChanged(event: Event): void {
-        if (typeof this.endDate === 'string') {
-            this.endDate = parseISO(this.endDate);
-        }
-        this.endDateChange.emit(this.endDate);
+    endChanged(date: Date): void {
+        this.endDate.set(date);
     }
 }

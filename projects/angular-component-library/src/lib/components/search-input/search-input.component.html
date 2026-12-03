@@ -1,4 +1,4 @@
-<div class="input-container" [ngClass]="[customClassName]">
+<div class="input-container" [ngClass]="[customClassName()]">
     <span class="icon left">
         <fa-icon [icon]="faMagnifyingGlass"></fa-icon>
     </span>
@@ -9,9 +9,8 @@
         [attr.aria-label]="'search-field-{{randomId}}'"
         [(ngModel)]="filter"
         (click)="$event.stopPropagation()"
-        (ngModelChange)="filterChanged()"
-        placeholder="{{ placeholderText }}" />
-    @if (filter) {
+        placeholder="{{ placeholderText() }}" />
+    @if (filter()) {
         <button type="button" class="icon right" (click)="clearFilter($event)">
             <fa-icon [icon]="faCloseCircle"></fa-icon>
         </button>

@@ -1,10 +1,9 @@
 import {
     Component,
-    EventEmitter,
-    HostBinding,
-    Input,
-    Output,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    model,
+    computed
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -37,53 +36,44 @@ const DEFAULT_TOGGLE_BTN_HEIGHT: ToggleBtnHeightValue = 30;
  */
 @Component({
     selector: 'toggle-btn-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FormsModule],
     templateUrl: './toggle-btn.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./toggle-btn.component.scss']
 })
 export class ToggleBtnComponent {
-    @Input() label?: string;
-    @Input() checked = true;
-    @Input() isDisabled = false;
+    readonly label = input<string>();
+    readonly checked = model(true);
+
+    readonly isDisabled = input(false);
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass?: string;
+    readonly customClass = input<string>();
     /** @deprecated Use customClass instead. */
-    @Input() classStyle?: string;
+    readonly classStyle = input<string>();
 
-    private _toggleHeight: ToggleBtnHeightValue = DEFAULT_TOGGLE_BTN_HEIGHT;
+    readonly toggleHeight = input(DEFAULT_TOGGLE_BTN_HEIGHT, {
+        transform: (
+            value: ToggleBtnHeight | null | undefined
+        ): ToggleBtnHeightValue => {
+            const height = Number(value) as ToggleBtnHeightValue;
+            return TOGGLE_BTN_HEIGHTS.includes(height)
+                ? height
+                : DEFAULT_TOGGLE_BTN_HEIGHT;
+        }
+    });
 
-    @Input()
-    set toggleHeight(value: ToggleBtnHeight | null | undefined) {
-        const normalizedHeight = Number(value);
+    readonly sizeClass = computed(() => {
+        return `size-${this.toggleHeight()}`;
+    });
 
-        this._toggleHeight = TOGGLE_BTN_HEIGHTS.includes(
-            normalizedHeight as ToggleBtnHeightValue
-        )
-            ? (normalizedHeight as ToggleBtnHeightValue)
-            : DEFAULT_TOGGLE_BTN_HEIGHT;
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() ?? this.classStyle() ?? '';
+    });
 
-    get toggleHeight(): ToggleBtnHeightValue {
-        return this._toggleHeight;
-    }
-
-    @Output() checkedChange = new EventEmitter<boolean>();
-
-    get sizeClass(): string {
-        return `size-${this.toggleHeight}`;
-    }
-
-    get customClassName(): string {
-        return this.customClass ?? this.classStyle ?? '';
-    }
-
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
-
-    toggleState(): void {
-        this.checkedChange.emit(this.checked);
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 }

@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import {
     Component,
-    HostBinding,
-    Input,
-    ChangeDetectionStrategy
+    ChangeDetectionStrategy,
+    input,
+    computed
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -31,28 +31,30 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
  */
 @Component({
     selector: 'badge-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule],
     templateUrl: './badge.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./badge.component.scss']
 })
 export class BadgeComponent {
-    @Input() label: string | number = '';
-    @Input() borderRadius: number = 0;
+    readonly label = input<string | number>('');
+    readonly borderRadius = input<number>(0);
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass?: string;
+    readonly customClass = input<string>();
     /** @deprecated Use customClass instead. */
-    @Input() classStyle?: string;
-    @Input() isDisabled? = false;
-    @Input() postIcon?: IconDefinition;
-    @Input() preIcon?: IconDefinition;
+    readonly classStyle = input<string>();
+    readonly isDisabled = input<boolean | undefined>(false);
+    readonly postIcon = input<IconDefinition>();
+    readonly preIcon = input<IconDefinition>();
 
-    get customClassName(): string {
-        return this.customClass ?? this.classStyle ?? '';
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() ?? this.classStyle() ?? '';
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 }
