@@ -18,6 +18,8 @@ export default tseslint.config(
         ],
         processor: angular.processInlineTemplates,
         rules: {
+            // Preserve the existing behavior retained by the Angular 22 migration.
+            '@angular-eslint/prefer-on-push-component-change-detection': 'off',
             '@typescript-eslint/no-explicit-any': 'off',
             '@typescript-eslint/no-unused-vars': 'off',
             '@angular-eslint/directive-selector': [
