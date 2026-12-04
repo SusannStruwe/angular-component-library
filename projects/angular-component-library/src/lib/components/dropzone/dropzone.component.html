@@ -1,21 +1,21 @@
 <div
     class="dropzone"
-    [style.height]="height"
-    [style.width]="width"
+    [style.height]="height()"
+    [style.width]="width()"
     dragDropFile
     (filesChangeEmitter)="onFileChange($event)">
     <div class="text-wrapper">
         <div class="centered">
-            @if (icon || title || subtitle) {
+            @if (icon() || title() || subtitle()) {
                 <div class="dz-header">
-                    @if (icon) {
-                        <fa-icon class="dz-icon" [icon]="icon"></fa-icon>
+                    @if (icon()) {
+                        <fa-icon class="dz-icon" [icon]="icon()"></fa-icon>
                     }
-                    @if (title) {
-                        <p class="dz-title">{{ title }}</p>
+                    @if (title()) {
+                        <p class="dz-title">{{ title() }}</p>
                     }
-                    @if (subtitle) {
-                        <p class="dz-subtitle">{{ subtitle }}</p>
+                    @if (subtitle()) {
+                        <p class="dz-subtitle">{{ subtitle() }}</p>
                     }
                 </div>
             }
@@ -27,34 +27,35 @@
                 multiple />
             <label for="file-{{ randomId }}">
                 <span class="upload-btn ripple">
-                    @if (showButtonIcon) {
+                    @if (showButtonIcon()) {
                         <fa-icon [icon]="faUpload"></fa-icon>
                     }
-                    {{ choseFileLabel }}
+                    {{ choseFileLabel() }}
                 </span>
             </label>
             <p class="dz-meta">
-                @if (hasMaxSizeLimit) {
-                    ( Format: {{ allowedExtension }} , max {{ maxSizeInMb }} MB)
+                @if (hasMaxSizeLimit()) {
+                    ( Format: {{ allowedExtension() }} , max
+                    {{ maxSizeInMb() }} MB)
                 } @else {
-                    ( Format: {{ allowedExtension }} )
+                    ( Format: {{ allowedExtension() }} )
                 }
             </p>
         </div>
     </div>
 </div>
-@if (effectiveFileListDisplay === 'summary' && files.length) {
+@if (effectiveFileListDisplay() === 'summary' && currentFiles().length) {
     <div class="row file-item file-item-summary">
         <div class="left">
             <span>
                 <fa-icon [icon]="faFile"></fa-icon>
             </span>
-            <p>{{ uploadedFilesSummeryTxt }}</p>
+            <p>{{ uploadedFilesSummeryTxt() }}</p>
         </div>
     </div>
 }
-@if (effectiveFileListDisplay === 'detailed') {
-    @for (file of files; track file; let ind = $index) {
+@if (effectiveFileListDisplay() === 'detailed') {
+    @for (file of currentFiles(); track file; let ind = $index) {
         <div class="row file-item">
             <div class="left">
                 <span>

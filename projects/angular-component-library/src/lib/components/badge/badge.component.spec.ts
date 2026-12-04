@@ -17,7 +17,7 @@ describe('BadgeComponent', () => {
         fixture = TestBed.createComponent(BadgeComponent);
 
         component = fixture.componentInstance;
-        component.label = title;
+        fixture.componentRef.setInput('label', title);
 
         fixture.detectChanges();
     });
@@ -32,7 +32,7 @@ describe('BadgeComponent', () => {
     });
 
     /*  it('should change background color to rgb(53, 200, 50) on class style success', () => {
-        component.classStyle = 'success';
+        fixture.componentRef.setInput('classStyle', 'success');
         fixture.detectChanges();
 
         const badgeEl = fixture.debugElement.query(By.css('.badge'));
@@ -42,7 +42,7 @@ describe('BadgeComponent', () => {
     });
 
     it('should change background color to rgb(226, 118, 29) on class style failed', () => {
-        component.classStyle = 'failed';
+        fixture.componentRef.setInput('classStyle', 'failed');
         fixture.detectChanges();
 
         const badgeEl = fixture.debugElement.query(By.css('.badge'));
@@ -52,7 +52,7 @@ describe('BadgeComponent', () => {
     });*/
 
     it('should change class style to pos-absolute', () => {
-        component.classStyle = 'pos-absolute';
+        fixture.componentRef.setInput('classStyle', 'pos-absolute');
         fixture.detectChanges();
 
         const badgeEl = fixture.debugElement.query(By.css('.badge'));
@@ -66,7 +66,7 @@ describe('BadgeComponent', () => {
     });
 
     it('should change class style to pos-absolute xs', () => {
-        component.classStyle = 'pos-absolute xs';
+        fixture.componentRef.setInput('classStyle', 'pos-absolute xs');
         fixture.detectChanges();
 
         const badgeEl = fixture.debugElement.query(By.css('.badge'));

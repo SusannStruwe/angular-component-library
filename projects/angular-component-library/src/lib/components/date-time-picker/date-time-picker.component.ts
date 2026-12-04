@@ -2,13 +2,13 @@ import { CommonModule } from '@angular/common';
 import {
     Component,
     ElementRef,
-    EventEmitter,
-    HostListener,
-    Input,
     OnInit,
-    Output,
-    ViewChild,
-    inject
+    inject,
+    output,
+    input,
+    linkedSignal,
+    viewChild,
+    model
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -45,6 +45,9 @@ import { Icons } from '../../model/icons';
  */
 @Component({
     selector: 'date-time-picker-component',
+    host: {
+        '(focusout)': 'onFocusout()'
+    },
     imports: [
         CommonModule,
         FormsModule,
@@ -58,19 +61,19 @@ import { Icons } from '../../model/icons';
 export class DateTimePickerComponent implements OnInit {
     platform = inject(Platform);
 
-    @Input() date: string | null = '';
-    @Input() withInput?: boolean = true; // shows only calender btn
-    @Input() mode: EditMode = EditMode.WRITE;
-    @Input() height?: number;
-    @Input() minWidth?: number;
-    @Input() randomId?: string = Math.floor(Math.random() * 16777215).toString(
-        16
+    readonly date = model<string | null>('');
+    readonly currentDate = linkedSignal(() => this.date());
+    readonly withInput = input<boolean | undefined>(true); // shows only calender btn
+    readonly mode = input<EditMode>(EditMode.WRITE);
+    readonly height = input<number>();
+    readonly minWidth = input<number>();
+    readonly randomId = input<string | undefined>(
+        Math.floor(Math.random() * 16777215).toString(16)
     );
 
-    @Output() dateChange = new EventEmitter<string | null>();
-    @Output() pickerClosed = new EventEmitter<boolean>();
+    readonly pickerClosed = output<boolean>();
 
-    @ViewChild('dateTimePicker') dateTimePickerRef?: ElementRef;
+    readonly dateTimePickerRef = viewChild<ElementRef>('dateTimePicker');
 
     faCalender: IconDefinition = Icons.faCalendar;
     showOverlayBtn = true;
@@ -88,9 +91,10 @@ export class DateTimePickerComponent implements OnInit {
      * Show menu to input type date
      */
     showDatePicker() {
-        if (this.dateTimePickerRef) {
-            this.dateTimePickerRef.nativeElement.showPicker();
-            this.dateTimePickerRef.nativeElement.focus();
+        const dateTimePickerRef = this.dateTimePickerRef();
+        if (dateTimePickerRef) {
+            dateTimePickerRef.nativeElement.showPicker();
+            dateTimePickerRef.nativeElement.focus();
         }
     }
 
@@ -99,8 +103,8 @@ export class DateTimePickerComponent implements OnInit {
      * the element loses its focus on an emit events an stops so the input
      * focusout is only called if the focus is out and the change has been completed
      */
-    @HostListener('focusout')
+
     onFocusout() {
-        this.dateChange.emit(this.date);
+        this.date.set(this.currentDate());
     }
 }

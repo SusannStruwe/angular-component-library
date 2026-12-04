@@ -1,13 +1,12 @@
 import { CommonModule } from '@angular/common';
 import {
-    ChangeDetectionStrategy,
     Component,
     ElementRef,
-    EventEmitter,
-    HostBinding,
-    Input,
-    Output,
-    ViewChild
+    output,
+    input,
+    viewChild,
+    computed,
+    model
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -38,37 +37,38 @@ import { ClickOutsideDirective } from '../../directives/click-outside.directive'
  */
 @Component({
     selector: 'context-menu-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule, ClickOutsideDirective],
     templateUrl: './context-menu.component.html',
-    styleUrls: ['./context-menu.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush
+    styleUrls: ['./context-menu.component.scss']
 })
 export class ContextMenuComponent {
-    @Input() items: ContextMenuItem[] = [];
-    @Input() label = '';
-    @Input() ariaLabel: string = '';
-    @Input() faIcon?: IconDefinition;
+    readonly items = input<ContextMenuItem[]>([]);
+    readonly label = input('');
+    readonly ariaLabel = input<string>('');
+    readonly faIcon = input<IconDefinition>();
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass?: string;
+    readonly customClass = input<string>();
     /** @deprecated Use customClass instead. */
-    @Input() classStyle?: string;
-    @Input() minWidth? = 0;
+    readonly classStyle = input<string>();
+    readonly minWidth = input<number | undefined>(0);
 
-    @Output() itemSelected = new EventEmitter<ContextMenuItem>();
+    readonly itemSelected = output<ContextMenuItem>();
 
-    @ViewChild('btn') btn?: ElementRef<HTMLDivElement>;
-    @ViewChild('menu') menu?: ElementRef<HTMLDivElement>;
+    readonly btn = viewChild<ElementRef<HTMLDivElement>>('btn');
+    readonly menu = viewChild<ElementRef<HTMLDivElement>>('menu');
 
     show = false;
 
-    get customClassName(): string {
-        return this.customClass ?? this.classStyle ?? '';
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() ?? this.classStyle() ?? '';
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 
     /**
      * Toggle show state of menu
@@ -82,8 +82,8 @@ export class ContextMenuComponent {
      * @returns
      */
     alignmentLeft(): boolean {
-        const boundingMenu = this.menu?.nativeElement.getBoundingClientRect();
-        const boundingBtn = this.btn?.nativeElement.getBoundingClientRect();
+        const boundingMenu = this.menu()?.nativeElement.getBoundingClientRect();
+        const boundingBtn = this.btn()?.nativeElement.getBoundingClientRect();
 
         if (boundingBtn && boundingMenu) {
             const right = document.body.scrollWidth - boundingBtn.right;

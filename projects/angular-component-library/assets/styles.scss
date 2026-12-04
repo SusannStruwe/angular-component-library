@@ -531,6 +531,18 @@ body.theme-pail,
     box-shadow: var(--theme-active-box-shadow);
 }
 
+.theme-pail bordered-btn-component button.delete,
+.theme-pail borderless-btn-component button.delete,
+.theme-pail filled-btn-component button.delete {
+    --theme-active-border-color: color-mix(
+        in srgb,
+        var(--delete-color) 45%,
+        transparent
+    );
+    --theme-active-box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--delete-color) 18%, transparent);
+}
+
 html,
 body {
     text-rendering: optimizeLegibility;

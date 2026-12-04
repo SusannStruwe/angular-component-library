@@ -2,22 +2,24 @@ import { CommonModule } from '@angular/common';
 import {
     Component,
     ElementRef,
-    Input,
     OnDestroy,
     OnInit,
-    ViewChild,
-    inject
+    inject,
+    ChangeDetectionStrategy,
+    input,
+    linkedSignal,
+    model
 } from '@angular/core';
 import { FilledBtnComponent } from '../filled-btn/filled-btn.component';
 import { BorderedBtnComponent } from '../bordered-btn/bordered-btn.component';
 import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { Subscription } from 'rxjs';
+import { Subject, filter, switchMap, take } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModalResult } from '../../model/modal-result.enum';
 import { ModalType } from '../../model/modal-type.enum';
 import { ModalService } from '../../services/modal.service';
 import { Icons } from '../../model/icons';
-import { SassHelperComponent } from '../sass-helper.component';
 
 /**
  * Component to create and show a modal.
@@ -60,25 +62,26 @@ import { SassHelperComponent } from '../sass-helper.component';
         BorderedBtnComponent
     ],
     templateUrl: './modal.component.html',
+    // TODO: Verify service-driven type, description and zIndex updates before using default OnPush.
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./modal.component.scss']
 })
 export class ModalComponent implements OnInit, OnDestroy {
     private modalService = inject(ModalService);
     private el = inject(ElementRef);
 
-    @ViewChild(SassHelperComponent) sassHelper?: SassHelperComponent;
-
-    @Input() id: string = '';
-    @Input() title = ' ';
-    @Input() confirmBtn = true;
-    @Input() confirmBtnTxt? = 'Ok';
-    @Input() showConfirmBtnLoader = false;
-    @Input() confirmDisabled? = false;
-    @Input() cancelBtn? = false;
-    @Input() cancelBtnTxt? = 'Cancel';
-    @Input() deleteBtn? = false;
-    @Input() deleteBtnTxt? = 'Delete';
-    @Input() sizeClass = ['m'];
+    readonly id = input<string>('');
+    readonly title = input(' ');
+    readonly currentTitle = linkedSignal(() => this.title());
+    readonly confirmBtn = input(true);
+    readonly confirmBtnTxt = input<string | undefined>('Ok');
+    readonly showConfirmBtnLoader = input(false);
+    readonly confirmDisabled = input<boolean | undefined>(false);
+    readonly cancelBtn = input<boolean | undefined>(false);
+    readonly cancelBtnTxt = input<string | undefined>('Cancel');
+    readonly deleteBtn = input<boolean | undefined>(false);
+    readonly deleteBtnTxt = input<string | undefined>('Delete');
+    readonly sizeClass = input(['m']);
 
     faLoader: IconDefinition = Icons.faLoader;
     faClose: IconDefinition = Icons.faXmark;
@@ -94,14 +97,27 @@ export class ModalComponent implements OnInit, OnDestroy {
     description: string | null = null;
     private element: any;
 
-    subscriptionOnClose?: Subscription;
+    private readonly confirmationRequests = new Subject<void>();
 
     constructor() {
         this.element = this.el.nativeElement;
+        this.confirmationRequests
+            .pipe(
+                switchMap(() =>
+                    this.modalService.onClose$.pipe(
+                        filter((modalId) => modalId === this.id()),
+                        take(1)
+                    )
+                ),
+                takeUntilDestroyed()
+            )
+            .subscribe(() => {
+                this.element.style.display = 'none';
+            });
     }
 
     ngOnInit(): void {
-        if (!this.id) {
+        if (!this.id()) {
             console.error('modal must have an id');
             return;
         }
@@ -111,12 +127,8 @@ export class ModalComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.modalService.removeModal(this.id);
+        this.modalService.removeModal(this.id());
         this.element.remove();
-
-        if (this.subscriptionOnClose) {
-            this.subscriptionOnClose.unsubscribe();
-        }
     }
 
     /**
@@ -133,7 +145,7 @@ export class ModalComponent implements OnInit, OnDestroy {
      * @param reason
      */
     closeModal(): void {
-        this.modalService.closeModal(this.id);
+        this.modalService.closeModal(this.id());
         this.element.style.display = 'none';
     }
 
@@ -142,16 +154,8 @@ export class ModalComponent implements OnInit, OnDestroy {
      * @param reason
      */
     confirmModal(): void {
-        this.subscriptionOnClose = this.modalService.onClose$.subscribe(
-            (modalId) => {
-                if (this.id === modalId && this.subscriptionOnClose) {
-                    this.subscriptionOnClose.unsubscribe();
-                    this.element.style.display = 'none';
-                }
-            }
-        );
-
-        this.modalService.confirmModal(this.id);
+        this.confirmationRequests.next();
+        this.modalService.confirmModal(this.id());
     }
 
     /**
@@ -160,7 +164,7 @@ export class ModalComponent implements OnInit, OnDestroy {
     handleClickOutside(event: MouseEvent): void {
         const className = (event.target as HTMLElement).className;
         if (className === 'modal') {
-            this.modalService.closeModal(this.id);
+            this.modalService.closeModal(this.id());
             this.element.style.display = 'none';
         }
     }
@@ -174,7 +178,7 @@ export class ModalComponent implements OnInit, OnDestroy {
         modalType: ModalType
     ): void {
         this.type = modalType;
-        this.title = title;
+        this.currentTitle.set(title);
         this.description = description;
         this.element.style.display = 'flex';
     }

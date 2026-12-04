@@ -1,15 +1,13 @@
 import { CommonModule } from '@angular/common';
 import {
-    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     ElementRef,
-    EventEmitter,
-    Input,
     OnInit,
-    Output,
-    ViewChild,
-    inject
+    inject,
+    viewChild,
+    model,
+    ChangeDetectionStrategy
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -49,29 +47,27 @@ import { ClickOutsideDirective } from '../../directives/click-outside.directive'
     ],
     templateUrl: './custom-select.component.html',
     styleUrls: ['./custom-select.component.scss'],
+    // TODO: Verify whether the manual initialization detectChanges call is still required.
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CustomSelectComponent implements OnInit {
     private changeDetector = inject(ChangeDetectorRef);
 
-    @Input() show? = false;
+    readonly show = model<boolean | undefined>(false);
 
-    @Output() showChange = new EventEmitter<boolean>();
-
-    @ViewChild('btn') btn?: ElementRef<HTMLDivElement>;
-    @ViewChild('menu') menu?: ElementRef<HTMLDivElement>;
+    readonly btn = viewChild<ElementRef<HTMLDivElement>>('btn');
+    readonly menu = viewChild<ElementRef<HTMLDivElement>>('menu');
 
     ngOnInit(): void {
         this.changeDetector.detectChanges();
     }
 
     toggleFilter(): void {
-        this.show = !this.show;
-        this.showChange.emit(this.show);
+        this.show.set(!this.show());
     }
 
     getBtnHeight(): number {
-        const boundingBtn = this.btn?.nativeElement.getBoundingClientRect();
+        const boundingBtn = this.btn()?.nativeElement.getBoundingClientRect();
         if (boundingBtn) {
             return boundingBtn.height;
         } else {
@@ -80,8 +76,8 @@ export class CustomSelectComponent implements OnInit {
     }
 
     aligmentLeft(): boolean {
-        const boundingMenu = this.menu?.nativeElement.getBoundingClientRect();
-        const boundingBtn = this.btn?.nativeElement.getBoundingClientRect();
+        const boundingMenu = this.menu()?.nativeElement.getBoundingClientRect();
+        const boundingBtn = this.btn()?.nativeElement.getBoundingClientRect();
 
         if (boundingBtn && boundingMenu) {
             const right = document.body.scrollWidth - boundingBtn.right;
@@ -93,9 +89,9 @@ export class CustomSelectComponent implements OnInit {
     }
 
     handleClickOutside(): void {
-        if (this.show) {
-            this.show = !this.show;
-            this.showChange.emit(this.show);
+        const show = this.show();
+        if (show) {
+            this.show.set(!show);
         }
     }
 }

@@ -1,7 +1,7 @@
-@if (visibleState) {
-    <div class="alert" [ngClass]="[type]">
+@if (visibleState()) {
+    <div class="alert" [ngClass]="[type()]">
         <div class="flex-row">
-            @switch (type) {
+            @switch (type()) {
                 @case (AlertType.ERROR) {
                     <fa-icon [icon]="faErrorIcon"></fa-icon>
                 }
@@ -15,23 +15,23 @@
                     <fa-icon [icon]="faSuccessIcon"></fa-icon>
                 }
             }
-            @if (title) {
+            @if (title()) {
                 <p>
-                    <b>{{ title }}</b>
+                    <b>{{ title() }}</b>
                 </p>
             }
             <span>
-                <p [innerHTML]="message"></p>
+                <p [innerHTML]="message()"></p>
 
-                @if (navigationLink) {
-                    <a [routerLink]="navigationLink">
-                        {{ navigationLinkLabel }}
+                @if (navigationLink()) {
+                    <a [routerLink]="navigationLink()">
+                        {{ navigationLinkLabel() }}
                     </a>
                 }
             </span>
         </div>
 
-        @if (!hideCloseBtn) {
+        @if (!hideCloseBtn()) {
             <fa-icon
                 data-testid="close-alert"
                 class="close"

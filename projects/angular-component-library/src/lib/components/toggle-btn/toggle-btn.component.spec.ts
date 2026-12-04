@@ -17,7 +17,7 @@ describe('ToggleBtnComponent', () => {
         fixture = TestBed.createComponent(ToggleBtnComponent);
 
         component = fixture.componentInstance;
-        component.label = text;
+        fixture.componentRef.setInput('label', text);
 
         fixture.detectChanges();
     });
@@ -43,11 +43,11 @@ describe('ToggleBtnComponent', () => {
         ).nativeElement;
         toggleInput.dispatchEvent(new Event('change'));
         fixture.detectChanges();
-        expect(component.checked).toBe(false);
+        expect(component.checked()).toBe(false);
     }));
 
     it('should apply classStyle to label and toggle wrapper', () => {
-        component.classStyle = 'success-toggle settings';
+        fixture.componentRef.setInput('classStyle', 'success-toggle settings');
         fixture.detectChanges();
 
         const labelEl = fixture.debugElement.query(By.css('p')).nativeElement;
@@ -62,7 +62,7 @@ describe('ToggleBtnComponent', () => {
     });
 
     it('should apply the compact size class', () => {
-        component.toggleHeight = '25';
+        fixture.componentRef.setInput('toggleHeight', '25');
         fixture.detectChanges();
 
         const toggleEl = fixture.debugElement.query(
@@ -73,7 +73,7 @@ describe('ToggleBtnComponent', () => {
     });
 
     it('should apply the tiny size class', () => {
-        component.toggleHeight = '20';
+        fixture.componentRef.setInput('toggleHeight', '20');
         fixture.detectChanges();
 
         const toggleEl = fixture.debugElement.query(
@@ -84,7 +84,7 @@ describe('ToggleBtnComponent', () => {
     });
 
     it('should accept a numeric binding for toggle height', () => {
-        component.toggleHeight = 25;
+        fixture.componentRef.setInput('toggleHeight', 25);
         fixture.detectChanges();
 
         const toggleEl = fixture.debugElement.query(

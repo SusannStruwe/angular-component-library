@@ -19,7 +19,7 @@ describe('SelectComponent', () => {
         fixture = TestBed.createComponent(SelectComponent);
 
         component = fixture.componentInstance;
-        component.selectedItem = selectedItem;
+        fixture.componentRef.setInput('selectedItem', selectedItem);
 
         fixture.detectChanges();
     });
@@ -53,7 +53,7 @@ describe('SelectComponent', () => {
     });
 
     it('show filter if withFilter is true', () => {
-        const withFilter = component.withFilter;
+        const withFilter = component.withFilter();
         const input = fixture.debugElement.query(By.css('input'));
         if (withFilter) {
             expect(input).toBeTruthy();

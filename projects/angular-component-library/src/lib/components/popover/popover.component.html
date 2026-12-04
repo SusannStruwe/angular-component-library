@@ -1,9 +1,9 @@
 <div
     #popover
     class="popover popup-shadow"
-    [class.alignment-right]="alignmentRight"
-    [class.show]="show"
-    [class.hide]="!show"
-    [style.max-width]="maxWidth">
+    [class.alignment-right]="alignmentRight()"
+    [class.show]="currentShow()"
+    [class.hide]="!currentShow()"
+    [style.max-width]="maxWidth()">
     <ng-content></ng-content>
 </div>

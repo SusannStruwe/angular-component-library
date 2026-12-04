@@ -1,13 +1,13 @@
 import { CommonModule } from '@angular/common';
 import {
-    ChangeDetectorRef,
     Component,
-    EventEmitter,
-    HostBinding,
-    Input,
     OnInit,
-    Output,
-    inject
+    inject,
+    ChangeDetectionStrategy,
+    input,
+    model,
+    computed,
+    ChangeDetectorRef
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -37,36 +37,37 @@ import { ClickOutsideDirective } from '../../directives/click-outside.directive'
  */
 @Component({
     selector: 'collapsible-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule, FormsModule],
     templateUrl: './collapsible.component.html',
+    // TODO: Verify initialization without manual detectChanges before using default OnPush.
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./collapsible.component.scss']
 })
 export class CollapsibleComponent implements OnInit {
     private changeDetector = inject(ChangeDetectorRef);
 
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass = '';
+    readonly customClass = input('');
     /** @deprecated Use customClass instead. */
-    @Input() classStyles = '';
-    @Input() show = false;
-
-    @Output() showChange = new EventEmitter<boolean>();
+    readonly classStyles = input('');
+    readonly show = model(false);
 
     ngOnInit(): void {
         this.changeDetector.detectChanges();
     }
 
-    get customClassName(): string {
-        return this.customClass || this.classStyles;
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() || this.classStyles();
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 
     collapseContent(): void {
-        this.show = !this.show;
-        this.showChange.emit(this.show);
+        this.show.set(!this.show());
     }
 }

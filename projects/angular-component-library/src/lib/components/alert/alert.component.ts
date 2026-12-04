@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import { RouterModule } from '@angular/router';
@@ -35,19 +35,19 @@ import { AlertType } from '../../model/alert-type.enum';
     styleUrls: ['./alert.component.scss']
 })
 export class AlertComponent {
-    @Input() title = '';
+    readonly title = input('');
     // message to display, realized as htmlInput
-    @Input() message = '';
+    readonly message = input('');
     // info, success, error, waring
-    @Input() type: AlertType = AlertType.SUCCESS;
+    readonly type = input<AlertType>(AlertType.SUCCESS);
     // if state is true, alert is shown
-    @Input() visibleState = false;
-    @Input() hideCloseBtn = false;
-    @Input() navigationLink?: string;
-    @Input() navigationLinkLabel?: string;
+    readonly visibleState = model(false);
+
+    readonly hideCloseBtn = input(false);
+    readonly navigationLink = input<string>();
+    readonly navigationLinkLabel = input<string>();
 
     //with 'Change' add the end you can realize two-way-binding
-    @Output() visibleStateChange = new EventEmitter<boolean>();
 
     faErrorIcon: IconDefinition = Icons.faError;
     faWarningIcon: IconDefinition = Icons.faWarning;
@@ -58,7 +58,6 @@ export class AlertComponent {
     AlertType = AlertType;
 
     removeAlert(): void {
-        this.visibleState = false;
-        this.visibleStateChange.emit(this.visibleState);
+        this.visibleState.set(false);
     }
 }

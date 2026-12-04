@@ -1,15 +1,16 @@
 import { CommonModule } from '@angular/common';
 import {
-    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     ElementRef,
-    EventEmitter,
-    Input,
     OnChanges,
-    Output,
-    ViewChild,
-    inject
+    inject,
+    output,
+    input,
+    linkedSignal,
+    viewChild,
+    computed,
+    ChangeDetectionStrategy
 } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -51,24 +52,26 @@ import { FormsModule } from '@angular/forms';
     ],
     templateUrl: './multi-select.component.html',
     styleUrls: ['./multi-select.component.scss'],
+    // TODO: Review mutable arrays and manual detectChanges calls under OnPush.
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MultiSelectComponent implements OnChanges {
     private changedDetectorRef = inject(ChangeDetectorRef);
 
-    @Input() items: string[] = [];
-    @Input() label = '';
-    @Input() faIcon?: IconDefinition;
-    @Input() withFilter?: boolean;
-    @Input() filterPlaceholder?: string;
-    @Input() backgroundColor?: string;
-    @Input() noPadding?: boolean = false;
+    readonly items = input<string[]>([]);
+    readonly currentItems = linkedSignal(() => this.items());
+    readonly label = input('');
+    readonly faIcon = input<IconDefinition>();
+    readonly withFilter = input<boolean>();
+    readonly filterPlaceholder = input<string>();
+    readonly backgroundColor = input<string>();
+    readonly noPadding = input<boolean | undefined>(false);
 
-    @Output() itemsSelected = new EventEmitter<string[]>();
+    readonly itemsSelected = output<string[]>();
 
-    @ViewChild('filterInput') filterInput?: ElementRef<HTMLDivElement>;
-    @ViewChild('btn') btn?: ElementRef<HTMLDivElement>;
-    @ViewChild('menu') menu?: ElementRef<HTMLDivElement>;
+    readonly filterInput = viewChild<ElementRef<HTMLDivElement>>('filterInput');
+    readonly btn = viewChild<ElementRef<HTMLDivElement>>('btn');
+    readonly menu = viewChild<ElementRef<HTMLDivElement>>('menu');
 
     itemsBefore: string[] = [];
     selectedItems: string[] = [];
@@ -77,13 +80,13 @@ export class MultiSelectComponent implements OnChanges {
 
     randomId: string = Math.floor(Math.random() * 16777215).toString(16);
 
-    get hasCustomBackground(): boolean {
-        return !!this.backgroundColor;
-    }
+    readonly hasCustomBackground = computed(() => {
+        return !!this.backgroundColor();
+    });
 
     ngOnChanges() {
         this.selectedItems = [];
-        this.itemsBefore = JSON.parse(JSON.stringify(this.items));
+        this.itemsBefore = JSON.parse(JSON.stringify(this.currentItems()));
     }
 
     /**
@@ -98,8 +101,8 @@ export class MultiSelectComponent implements OnChanges {
      * @returns
      */
     alignmentLeft(): boolean {
-        const boundingMenu = this.menu?.nativeElement.getBoundingClientRect();
-        const boundingBtn = this.btn?.nativeElement.getBoundingClientRect();
+        const boundingMenu = this.menu()?.nativeElement.getBoundingClientRect();
+        const boundingBtn = this.btn()?.nativeElement.getBoundingClientRect();
 
         if (boundingBtn && boundingMenu) {
             const right = document.body.scrollWidth - boundingBtn.right;
@@ -125,8 +128,8 @@ export class MultiSelectComponent implements OnChanges {
      */
     removeElement(item: string): void {
         this.selectedItems = this.selectedItems.filter((el) => el !== item);
-        this.items.push(item);
-        this.items = this.getSortedList(this.items);
+        this.currentItems().push(item);
+        this.currentItems.set(this.getSortedList(this.currentItems()));
         this.changedDetectorRef.detectChanges();
         this.itemsSelected.emit(this.selectedItems);
     }
@@ -137,8 +140,8 @@ export class MultiSelectComponent implements OnChanges {
      */
     selectElement(item: string): void {
         this.selectedItems.push(item);
-        this.items = this.items.filter((el) => el !== item);
-        this.items = this.getSortedList(this.items);
+        this.currentItems.set(this.currentItems().filter((el) => el !== item));
+        this.currentItems.set(this.getSortedList(this.currentItems()));
         this.changedDetectorRef.detectChanges();
         this.itemsSelected.emit(this.selectedItems);
     }
@@ -166,11 +169,15 @@ export class MultiSelectComponent implements OnChanges {
      * Filters list
      */
     filterAndSort(): void {
-        this.items = this.itemsBefore.filter(
-            (item: string) =>
-                !this.filter ||
-                item.toLowerCase().includes(this.filter.toLowerCase())
+        this.currentItems.set(
+            this.itemsBefore.filter(
+                (item: string) =>
+                    !this.filter ||
+                    item.toLowerCase().includes(this.filter.toLowerCase())
+            )
         );
-        this.items = this.items.filter((el) => !this.isInFilterArray(el));
+        this.currentItems.set(
+            this.currentItems().filter((el) => !this.isInFilterArray(el))
+        );
     }
 }

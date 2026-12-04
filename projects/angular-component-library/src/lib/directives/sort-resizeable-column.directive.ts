@@ -2,10 +2,10 @@ import {
     AfterViewChecked,
     ContentChild,
     Directive,
-    EventEmitter,
-    HostListener,
-    Input,
-    Output
+    output,
+    input,
+    linkedSignal,
+    model
 } from '@angular/core';
 import { IconDefinition } from '@fortawesome/angular-fontawesome';
 import {
@@ -33,12 +33,16 @@ const rotate: { [key: string]: SortDirection } = {
  */
 @Directive({
     selector: '[sortResizeableColumn]',
+    host: {
+        '(click)': 'click()'
+    },
     exportAs: 'sortResizeableColumn'
 })
 export class SortResizeableColumnDirective implements AfterViewChecked {
-    @Input() sortDirection: SortDirection = '';
+    readonly sortDirection = input<SortDirection>('');
+    readonly currentSortDirection = linkedSignal(() => this.sortDirection());
 
-    @Output() sort = new EventEmitter<SortDirection>();
+    readonly sort = output<SortDirection>();
 
     public directiveIcon: IconDefinition = faSort;
 
@@ -46,15 +50,14 @@ export class SortResizeableColumnDirective implements AfterViewChecked {
         this.setSortDirection();
     }
 
-    @HostListener('click')
     public click() {
-        this.sortDirection = rotate[this.sortDirection];
+        this.currentSortDirection.set(rotate[this.currentSortDirection()]);
         this.setSortDirection();
-        this.sort.emit(this.sortDirection);
+        this.sort.emit(this.currentSortDirection());
     }
 
     setSortDirection(): void {
-        switch (this.sortDirection) {
+        switch (this.currentSortDirection()) {
             case 'asc':
                 this.directiveIcon = faSortUp;
                 break;

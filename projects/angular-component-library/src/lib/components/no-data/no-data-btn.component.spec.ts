@@ -23,7 +23,7 @@ describe('NoDataComponent', () => {
         fixture = TestBed.createComponent(NoDataComponent);
 
         component = fixture.componentInstance;
-        component.translationKey = text;
+        fixture.componentRef.setInput('translationKey', text);
 
         fixture.detectChanges();
     });

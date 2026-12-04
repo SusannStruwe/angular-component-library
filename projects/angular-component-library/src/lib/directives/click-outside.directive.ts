@@ -1,11 +1,4 @@
-import {
-    Directive,
-    ElementRef,
-    EventEmitter,
-    HostListener,
-    Output,
-    inject
-} from '@angular/core';
+import { Directive, ElementRef, inject, output } from '@angular/core';
 
 /**
  * Directive to handle click outside event
@@ -16,22 +9,24 @@ import {
  * ```
  */
 @Directive({
-    selector: '[clickOutside]'
+    selector: '[clickOutside]',
+    host: {
+        '(document:click)': 'onClick($event, $event.target)'
+    }
 })
 export class ClickOutsideDirective {
     private elementRef = inject(ElementRef);
 
-    @Output('clickOutside') outsideClick = new EventEmitter<MouseEvent>();
+    readonly outsideClick = output<MouseEvent>({ alias: 'clickOutside' });
     nestedChilds: any[] = [];
 
-    @HostListener('document:click', ['$event', '$event.target'])
-    onClick(event: Event, target: EventTarget | null): void {
+    onClick(event: MouseEvent, target: EventTarget | null): void {
         event.stopPropagation();
         const childNodes = this.elementRef.nativeElement.childNodes;
         this.getAllChilds(childNodes);
         // const clickedInside = this.elementRef.nativeElement.contains(targetElement);
         if (this.nestedChilds.filter((item) => item === target).length === 0) {
-            this.outsideClick.emit();
+            this.outsideClick.emit(event);
         }
     }
 

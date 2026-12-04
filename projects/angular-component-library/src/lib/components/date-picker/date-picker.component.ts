@@ -1,11 +1,12 @@
 import { CommonModule, formatDate } from '@angular/common';
 import {
     Component,
-    EventEmitter,
-    Input,
     OnInit,
-    Output,
-    inject
+    inject,
+    output,
+    input,
+    linkedSignal,
+    model
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -45,14 +46,15 @@ export class DatePickerComponent implements OnInit {
     platform = inject(Platform);
     private translateService = inject(TranslateService);
 
-    @Input() date?: Date | string; // date is string after change in date picker
-    @Input() withInput?: boolean = true;
-    @Input() clear?: boolean = true;
-    @Input() randomId?: string = Math.floor(Math.random() * 16777215).toString(
-        16
+    readonly date = input<Date | string>();
+    readonly currentDate = linkedSignal(() => this.date()); // date is string after change in date picker
+    readonly withInput = input<boolean | undefined>(true);
+    readonly clear = input<boolean | undefined>(true);
+    readonly randomId = input<string | undefined>(
+        Math.floor(Math.random() * 16777215).toString(16)
     );
 
-    @Output() dateChanged = new EventEmitter<Date>();
+    readonly dateChanged = output<Date>();
 
     faCalender: IconDefinition = Icons.faCalendar;
     showOverlayBtn = true;
@@ -65,34 +67,34 @@ export class DatePickerComponent implements OnInit {
             this.showOverlayBtn = false;
         }
 
-        if (this.date) {
-            this.dateBefore = cloneDeep(this.date);
+        const date = this.currentDate();
+        if (date) {
+            this.dateBefore = cloneDeep(date);
         }
     }
 
     /**
      * Changes selected date
      */
-    changeDate(event: Event): void {
-        if (this.date) {
-            if (typeof this.date === 'string') {
-                this.date = new Date(this.date);
-            }
-
-            this.dateBefore = cloneDeep(this.date);
-
-            this.dateChanged.emit(this.date);
+    changeDate(value: string | Date | undefined): void {
+        this.currentDate.set(value);
+        const date = this.currentDate();
+        if (date) {
+            const parsedDate = typeof date === 'string' ? new Date(date) : date;
+            this.currentDate.set(parsedDate);
+            this.dateBefore = cloneDeep(parsedDate);
+            this.dateChanged.emit(parsedDate);
         } else {
             // date is cleared by clear button
             // note: clear button is not shown in every browser -> handle state
             // if date is invalid date and clearing is false/ not supported -> reset invalid date with date before
-            if (!this.clear) {
-                this.date = new Date(this.dateBefore);
-
-                this.dateBefore = cloneDeep(this.date);
+            if (!this.clear()) {
+                const restoredDate = new Date(this.dateBefore);
+                this.currentDate.set(restoredDate);
+                this.dateBefore = cloneDeep(restoredDate);
 
                 const inputDateElement: HTMLInputElement | null =
-                    document.querySelector('#date-input-' + this.randomId);
+                    document.querySelector('#date-input-' + this.randomId());
 
                 const localeId =
                     this.translateService.getCurrentLang() +
@@ -101,7 +103,7 @@ export class DatePickerComponent implements OnInit {
 
                 if (inputDateElement) {
                     inputDateElement.value = formatDate(
-                        this.date,
+                        restoredDate,
                         'yyyy-MM-dd',
                         localeId
                     );
@@ -115,7 +117,7 @@ export class DatePickerComponent implements OnInit {
      */
     showDatePicker() {
         const inputDateElement: HTMLInputElement | null =
-            document.querySelector('#date-input-' + this.randomId);
+            document.querySelector('#date-input-' + this.randomId());
         if (inputDateElement) {
             inputDateElement.showPicker();
         }

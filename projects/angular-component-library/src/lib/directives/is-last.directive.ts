@@ -1,4 +1,4 @@
-import { Directive, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Directive, OnInit, output, input } from '@angular/core';
 
 /**
  * Directive checks if is last element
@@ -12,12 +12,12 @@ import { Directive, EventEmitter, Input, OnInit, Output } from '@angular/core';
     selector: '[isLast]'
 })
 export class IsLastDirective implements OnInit {
-    @Input() isLast = false;
+    readonly isLast = input(false);
 
-    @Output() lastDone: EventEmitter<boolean> = new EventEmitter<boolean>();
+    readonly lastDone = output<boolean>();
 
     ngOnInit() {
-        if (this.isLast) {
+        if (this.isLast()) {
             this.lastDone.emit(true);
         }
     }

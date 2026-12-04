@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { AnimationStyle, LoaderStyle } from '../../model/loader-style.enum';
 
@@ -30,11 +30,11 @@ import { AnimationStyle, LoaderStyle } from '../../model/loader-style.enum';
     styleUrls: ['./loader.component.scss']
 })
 export class LoaderComponent {
-    @Input() loaderStyle?: LoaderStyle;
+    readonly loaderStyle = input<LoaderStyle>();
     //example -> linear, ease
-    @Input() animation?: string | AnimationStyle;
+    readonly animation = input<string | AnimationStyle>();
 
-    @Input() label?: string;
+    readonly label = input<string>();
 
-    @Input() paddingTop?: string = '20%';
+    readonly paddingTop = input<string | undefined>('20%');
 }

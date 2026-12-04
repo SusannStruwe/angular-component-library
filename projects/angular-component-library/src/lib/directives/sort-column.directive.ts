@@ -1,13 +1,13 @@
 import {
     Directive,
-    EventEmitter,
-    HostListener,
-    Input,
-    OnDestroy,
+    DestroyRef,
     OnInit,
-    Output,
     ViewContainerRef,
-    inject
+    inject,
+    output,
+    input,
+    linkedSignal,
+    model
 } from '@angular/core';
 import { IconDefinition } from '@fortawesome/angular-fontawesome';
 import {
@@ -15,7 +15,7 @@ import {
     faSortDown,
     faSortUp
 } from '@fortawesome/free-solid-svg-icons';
-import { Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
     SortColumnEvent,
     SortDirection
@@ -42,54 +42,52 @@ const rotate: { [key: string]: SortDirection } = {
  */
 @Directive({
     selector: '[sortColumn]',
+    host: {
+        '(click)': 'click()'
+    },
     exportAs: 'sortColumn'
 })
-export class SortColumnDirective implements OnInit, OnDestroy {
+export class SortColumnDirective implements OnInit {
     private sortService = inject(SortService);
+    private readonly destroyRef = inject(DestroyRef);
 
-    @Input() sortable?: ColumnHeaderItem;
-    @Input() sortDirection: SortDirection = '';
+    readonly sortable = input<ColumnHeaderItem>();
+    readonly sortDirection = input<SortDirection>('');
+    readonly currentSortDirection = linkedSignal(() => this.sortDirection());
 
-    @Output() sort = new EventEmitter<SortColumnEvent>();
+    readonly sort = output<SortColumnEvent>();
 
     public directiveIcon: IconDefinition = faSort;
 
-    private sortSubscription?: Subscription;
-
     ngOnInit(): void {
-        this.sortSubscription = this.sortService.columnSorted$.subscribe(
-            (event) => {
-                if (this.sortable?.title !== event.column.title) {
-                    this.sortDirection = '';
+        this.sortService.columnSorted$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((event) => {
+                if (this.sortable()?.title !== event.column.title) {
+                    this.currentSortDirection.set('');
                     this.updateIcon();
                 }
-            }
-        );
+            });
         this.updateIcon();
     }
 
-    ngOnDestroy(): void {
-        this.sortSubscription?.unsubscribe();
-    }
-
-    @HostListener('click')
     public click() {
-        this.sortDirection = rotate[this.sortDirection];
+        this.currentSortDirection.set(rotate[this.currentSortDirection()]);
 
         this.updateIcon();
 
-        if (this.sortable) {
-            this.sort.emit(
-                new SortColumnEvent(this.sortable, this.sortDirection)
-            );
+        const sortable = this.sortable();
+        if (sortable) {
+            const sortDirection = this.currentSortDirection();
+            this.sort.emit(new SortColumnEvent(sortable, sortDirection));
             this.sortService.columnSorted(
-                new SortColumnEvent(this.sortable, this.sortDirection)
+                new SortColumnEvent(sortable, sortDirection)
             );
         }
     }
 
     private updateIcon() {
-        switch (this.sortDirection) {
+        switch (this.currentSortDirection()) {
             case 'asc':
                 this.directiveIcon = faSortUp;
                 break;

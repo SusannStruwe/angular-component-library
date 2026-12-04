@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, model } from '@angular/core';
 import { Subject } from 'rxjs';
 import { SortColumnEvent } from '../model/sort-column-event.model';
 

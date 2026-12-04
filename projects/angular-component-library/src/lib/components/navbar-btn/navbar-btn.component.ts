@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostBinding, Input } from '@angular/core';
+import { Component, input, computed } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
@@ -24,30 +24,32 @@ import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
  */
 @Component({
     selector: 'navbar-btn-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [CommonModule, FontAwesomeModule],
     templateUrl: './navbar-btn.component.html',
     styleUrls: ['./navbar-btn.component.scss']
 })
 export class NavbarBtnComponent {
-    @Input() label?: string;
+    readonly label = input<string>();
 
-    @Input() faIcon?: IconDefinition;
+    readonly faIcon = input<IconDefinition>();
 
-    @Input() disabled?: boolean = false;
+    readonly disabled = input<boolean | undefined>(false);
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass?: string = '';
+    readonly customClass = input<string | undefined>('');
     /** @deprecated Use customClass instead. */
-    @Input() classStyle?: string = '';
+    readonly classStyle = input<string | undefined>('');
 
     // example --> active or not
-    @Input() active?: boolean;
+    readonly active = input<boolean>();
 
-    get customClassName(): string {
-        return this.customClass ?? this.classStyle ?? '';
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() ?? this.classStyle() ?? '';
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 }

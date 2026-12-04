@@ -1,6 +1,6 @@
 <div class="no-data">
     <ng-content select="[content]">
         <fa-icon [icon]="faCircleInfo"></fa-icon>
-        <span>{{ translationKey | translate }}</span>
+        <span>{{ translationKey() | translate }}</span>
     </ng-content>
 </div>

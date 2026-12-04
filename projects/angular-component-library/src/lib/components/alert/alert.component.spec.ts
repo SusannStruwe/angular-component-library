@@ -18,8 +18,8 @@ describe('AlertComponent', () => {
         fixture = TestBed.createComponent(AlertComponent);
 
         component = fixture.componentInstance;
-        component.title = title;
-        component.visibleState = true;
+        fixture.componentRef.setInput('title', title);
+        fixture.componentRef.setInput('visibleState', true);
 
         fixture.detectChanges();
     });
@@ -34,7 +34,7 @@ describe('AlertComponent', () => {
     });
 
     it('should show circle-xmark icon if alert type is error', () => {
-        component.type = AlertType.ERROR;
+        fixture.componentRef.setInput('type', AlertType.ERROR);
         fixture.detectChanges();
 
         const faIconName = fixture.debugElement
@@ -44,7 +44,7 @@ describe('AlertComponent', () => {
     });
 
     it('should show circle-exclamation icon if alert type is warning', () => {
-        component.type = AlertType.WARNING;
+        fixture.componentRef.setInput('type', AlertType.WARNING);
         fixture.detectChanges();
 
         const faIconName = fixture.debugElement
@@ -54,7 +54,7 @@ describe('AlertComponent', () => {
     });
 
     it('should show circle-check icon if alert type is success', () => {
-        component.type = AlertType.SUCCESS;
+        fixture.componentRef.setInput('type', AlertType.SUCCESS);
         fixture.detectChanges();
 
         const faIconName = fixture.debugElement
@@ -64,7 +64,7 @@ describe('AlertComponent', () => {
     });
 
     it('should show circle-exclamation icon if alert type is info', () => {
-        component.type = AlertType.INFO;
+        fixture.componentRef.setInput('type', AlertType.INFO);
         fixture.detectChanges();
 
         const faIconName = fixture.debugElement
@@ -82,6 +82,6 @@ describe('AlertComponent', () => {
         closeBtn.click();
 
         fixture.detectChanges();
-        expect(component.visibleState).toBeFalse();
+        expect(component.visibleState()).toBeFalse();
     });
 });

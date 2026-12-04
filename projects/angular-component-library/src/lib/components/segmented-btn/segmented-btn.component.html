@@ -1,6 +1,6 @@
-@for (item of btnArray; track item; let i = $index) {
+@for (item of btnArray(); track item; let i = $index) {
     <button
-        [class.active]="item === activeBtn"
+        [class.active]="item === activeBtn()"
         [disabled]="item.isDisabled"
         (click)="btnClick($event, item)"
         [attr.title]="item.text | translate"

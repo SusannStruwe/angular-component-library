@@ -49,7 +49,7 @@ describe('MultiSelectComponent', () => {
     });
 
     it('show filter if withFilter is true', () => {
-        const withFilter = component.withFilter;
+        const withFilter = component.withFilter();
         const input = fixture.debugElement.query(By.css('input'));
         if (withFilter) {
             expect(input).toBeTruthy();

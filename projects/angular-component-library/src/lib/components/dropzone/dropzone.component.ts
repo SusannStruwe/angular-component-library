@@ -1,9 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import {
+    Component,
+    inject,
+    output,
+    input,
+    linkedSignal,
+    computed,
+    model
+} from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { TranslateService } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
 import { FileDragNDropDirective } from '../../directives/drag-drop-file.directive';
 import { Icons } from '../../model/icons';
 import { FileListDisplayMode } from '../../model/file-list-display-mode.type';
@@ -44,31 +53,34 @@ import { FileListDisplayMode } from '../../model/file-list-display-mode.type';
 })
 export class DropzoneComponent {
     private translate = inject(TranslateService);
+    private readonly locale = toSignal(
+        this.translate.onLangChange.pipe(map((event) => event.lang)),
+        { initialValue: this.translate.getCurrentLang() }
+    );
 
-    @Input() allowedExtension: string[] = ['json'];
-    @Input() choseFileLabel: string = '';
-    @Input() title?: string;
-    @Input() subtitle?: string;
-    @Input() icon?: IconDefinition;
-    @Input() showButtonIcon = true;
-    @Input() fileListDisplay: FileListDisplayMode = 'detailed';
-    @Input() fileArrayLength = 100;
-    @Input() files: File[] = [];
-    @Input() maxSizeOfFiles: number | null = 5000; // 5 MB total
-    @Input() height?: string = '100px';
-    @Input() width?: string;
+    readonly allowedExtension = input<string[]>(['json']);
+    readonly choseFileLabel = input<string>('');
+    readonly title = input<string>();
+    readonly subtitle = input<string>();
+    readonly icon = input<IconDefinition>();
+    readonly showButtonIcon = input(true);
+    readonly fileListDisplay = input<FileListDisplayMode>('detailed');
+    readonly fileArrayLength = input(100);
+    readonly files = input<File[]>([]);
+    readonly currentFiles = linkedSignal(() => this.files());
+    readonly maxSizeOfFiles = input<number | null>(5000); // 5 MB total
+    readonly height = input<string | undefined>('100px');
+    readonly width = input<string>();
 
-    @Output() filesChanged = new EventEmitter<File[]>(); // When true, deliver events asynchronously.
-    @Output() fileExistsError = new EventEmitter<File>();
-    @Output() maxListSizeReachedError = new EventEmitter<number>();
-    @Output() fileTypeNotAllowedError = new EventEmitter<string>();
+    readonly filesChanged = output<File[]>();
+    readonly fileExistsError = output<File>();
+    readonly maxListSizeReachedError = output<number>();
+    readonly fileTypeNotAllowedError = output<string | undefined>();
 
     faUpload: IconDefinition = Icons.faUpload;
     faFile: IconDefinition = Icons.faFile;
     faRemove: IconDefinition = Icons.faTrash;
     randomId: string = Math.floor(Math.random() * 16777215).toString(16);
-
-    onLangChangeSubscription?: Subscription;
 
     FILE_SIZE_CONVERTER = 1024;
 
@@ -76,28 +88,29 @@ export class DropzoneComponent {
      * Provides the current lang
      */
     getLocale() {
-        return this.translate.getCurrentLang();
+        return this.locale();
     }
 
-    get effectiveFileListDisplay(): FileListDisplayMode {
-        return this.fileListDisplay;
-    }
+    readonly effectiveFileListDisplay = computed(() => {
+        return this.fileListDisplay();
+    });
 
-    get uploadedFilesSummeryTxt(): string {
-        return `${this.files.length} uploaded file(s)`;
-    }
+    readonly uploadedFilesSummeryTxt = computed(() => {
+        return `${this.currentFiles().length} uploaded file(s)`;
+    });
 
-    get hasMaxSizeLimit(): boolean {
-        return this.maxSizeOfFiles != null;
-    }
+    readonly hasMaxSizeLimit = computed(() => {
+        return this.maxSizeOfFiles() != null;
+    });
 
-    get maxSizeInMb(): number | null {
-        if (this.maxSizeOfFiles == null) {
+    readonly maxSizeInMb = computed(() => {
+        const maxSizeOfFiles = this.maxSizeOfFiles();
+        if (maxSizeOfFiles == null) {
             return null;
         }
 
-        return this.maxSizeOfFiles / 1000;
-    }
+        return maxSizeOfFiles / 1000;
+    });
 
     /**
      * Triggered if file changed in drop zone
@@ -131,7 +144,7 @@ export class DropzoneComponent {
         const fileArray = Array.from(files);
 
         for (const file of fileArray) {
-            if (this.files.length >= this.fileArrayLength) {
+            if (this.currentFiles().length >= this.fileArrayLength()) {
                 break;
             }
 
@@ -140,8 +153,8 @@ export class DropzoneComponent {
                 this.isAllowedFileType(file) &&
                 !this.maxListSizeReached(file)
             ) {
-                this.files.push(file);
-                this.filesChanged.emit(this.files);
+                this.currentFiles.update((files) => [...files, file]);
+                this.filesChanged.emit(this.currentFiles());
             }
         }
     }
@@ -156,8 +169,12 @@ export class DropzoneComponent {
                 this.isAllowedFileType(file) &&
                 !this.maxListSizeReached(file)
             ) {
-                this.files[this.files.length - 1] = file;
-                this.filesChanged.emit(this.files);
+                this.currentFiles.update((files) =>
+                    files.map((item, index) =>
+                        index === files.length - 1 ? file : item
+                    )
+                );
+                this.filesChanged.emit(this.currentFiles());
             }
         });
     }
@@ -184,7 +201,7 @@ export class DropzoneComponent {
      */
     isAllowedFileType(file: File): boolean {
         const type = file.name.split('.').pop();
-        if (type && this.allowedExtension.includes(type)) {
+        if (type && this.allowedExtension().includes(type)) {
             return true;
         } else {
             this.fileTypeNotAllowedError.emit(type);
@@ -198,7 +215,7 @@ export class DropzoneComponent {
      * @returns
      */
     fileExists(file: File): boolean {
-        if (this.files.some((f) => f.name === file.name)) {
+        if (this.currentFiles().some((f) => f.name === file.name)) {
             this.fileExistsError.emit(file);
             return true;
         } else {
@@ -212,18 +229,19 @@ export class DropzoneComponent {
      * @returns
      */
     maxListSizeReached(file: File): boolean {
-        if (this.maxSizeOfFiles == null) {
+        const maxSizeOfFiles = this.maxSizeOfFiles();
+        if (maxSizeOfFiles == null) {
             return false;
         }
 
         let kbSize = 0;
         // get size of all olf files
-        this.files.forEach((f) => (kbSize = kbSize + f.size));
+        this.currentFiles().forEach((f) => (kbSize = kbSize + f.size));
 
         // add size of new file
         kbSize = (kbSize + file.size) / this.FILE_SIZE_CONVERTER;
 
-        if (kbSize <= this.maxSizeOfFiles) {
+        if (kbSize <= maxSizeOfFiles) {
             return false;
         } else {
             this.maxListSizeReachedError.emit(kbSize);
@@ -236,13 +254,15 @@ export class DropzoneComponent {
      * @param f
      */
     removeFile(f: File) {
-        this.files = this.files.filter(function (item) {
-            return (
-                item.name !== f.name &&
-                item.lastModified !== f.lastModified &&
-                item.size !== f.size
-            );
-        });
-        this.filesChanged.emit(this.files);
+        this.currentFiles.set(
+            this.currentFiles().filter(function (item) {
+                return (
+                    item.name !== f.name &&
+                    item.lastModified !== f.lastModified &&
+                    item.size !== f.size
+                );
+            })
+        );
+        this.filesChanged.emit(this.currentFiles());
     }
 }

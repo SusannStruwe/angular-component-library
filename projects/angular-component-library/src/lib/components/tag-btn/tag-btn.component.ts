@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, output, input, model } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { Icons } from '../../model/icons';
@@ -27,9 +27,9 @@ import { Icons } from '../../model/icons';
     styleUrls: ['./tag-btn.component.scss']
 })
 export class TagBtnComponent {
-    @Input() label?: string;
-    @Input() backgroundColor?: string;
-    @Output() removeTagSelected = new EventEmitter<string>();
+    readonly label = input<string>();
+    readonly backgroundColor = input<string>();
+    readonly removeTagSelected = output<string | undefined>();
 
     faClose: IconDefinition = Icons.faXmark;
 
@@ -37,6 +37,6 @@ export class TagBtnComponent {
      * Remove tag
      */
     removeTag() {
-        this.removeTagSelected.emit(this.label);
+        this.removeTagSelected.emit(this.label());
     }
 }

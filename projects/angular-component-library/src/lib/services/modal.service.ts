@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, model } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ModalType } from '../model/modal-type.enum';
 import { ModalComponent } from '../components/modal/modal.component';
@@ -41,7 +41,7 @@ export class ModalService {
      * @param modalId
      */
     removeModal(modalId: string) {
-        this.modals = this.modals.filter((x) => x.id !== modalId);
+        this.modals = this.modals.filter((x) => x.id() !== modalId);
     }
 
     /**
@@ -50,7 +50,7 @@ export class ModalService {
      * @param modalId
      */
     removeNonModal(modalId: string) {
-        this.nonModals = this.nonModals.filter((x) => x.id !== modalId);
+        this.nonModals = this.nonModals.filter((x) => x.id() !== modalId);
     }
 
     /**
@@ -60,7 +60,7 @@ export class ModalService {
      */
     showCustomModal(modalId: string) {
         const modal: ModalComponent | undefined = this.modals.find(
-            (x) => x.id === modalId
+            (x) => x.id() === modalId
         );
         if (modal) {
             modal.openCustomModal();
@@ -76,7 +76,7 @@ export class ModalService {
     showErrorModal(title: string, description: string): void {
         const id = 'generic-modal';
         const modal: ModalComponent | undefined = this.modals.find(
-            (x) => x.id === id
+            (x) => x.id() === id
         );
         if (modal) {
             modal.openGenericModal(title, description, ModalType.error);
@@ -92,7 +92,7 @@ export class ModalService {
     showInfoModal(title: string, description: string): void {
         const id = 'generic-modal';
         const modal: ModalComponent | undefined = this.modals.find(
-            (x) => x.id === id
+            (x) => x.id() === id
         );
         if (modal) {
             modal.openGenericModal(title, description, ModalType.info);
@@ -106,7 +106,7 @@ export class ModalService {
      */
     showNonModal(nonModalId: string) {
         const modal: NonModalComponent | undefined = this.nonModals.find(
-            (x) => x.id === nonModalId
+            (x) => x.id() === nonModalId
         );
         if (modal) {
             modal.open();

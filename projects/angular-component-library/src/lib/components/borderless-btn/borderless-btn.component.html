@@ -1,17 +1,17 @@
 <button
-    [type]="type"
-    [style.width]="width"
-    [ngClass]="[hoverStyle, appearanceClass, customClassName]"
-    [attr.title]="ariaLabel"
-    [attr.aria-label]="ariaLabel"
-    [disabled]="isDisabled"
-    [class.active]="isActive">
-    @if (faIcon && showIcon) {
+    [type]="type()"
+    [style.width]="width()"
+    [ngClass]="[hoverStyle(), appearanceClass(), customClassName()]"
+    [attr.title]="ariaLabel()"
+    [attr.aria-label]="ariaLabel()"
+    [disabled]="isDisabled()"
+    [class.active]="isActive()">
+    @if (faIcon() && showIcon()) {
         <fa-icon
-            [icon]="faIcon"
-            [animation]="isSpinning ? 'spin' : undefined"></fa-icon>
+            [icon]="faIcon()"
+            [animation]="isSpinning() ? 'spin' : undefined"></fa-icon>
     }
-    @if (label) {
-        <span>{{ label }}</span>
+    @if (label()) {
+        <span>{{ label() }}</span>
     }
 </button>

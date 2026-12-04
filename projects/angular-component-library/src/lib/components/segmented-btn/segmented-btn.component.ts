@@ -1,10 +1,4 @@
-import {
-    Component,
-    EventEmitter,
-    HostBinding,
-    Input,
-    Output
-} from '@angular/core';
+import { Component, output, input, model, computed } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -41,37 +35,38 @@ export const activeBtn: SegmentedBtnItem = btnArray[1];
  */
 @Component({
     selector: 'segmented-btn-component',
+    host: {
+        '[class]': 'hostClassName()'
+    },
     imports: [FontAwesomeModule, TranslateModule],
     templateUrl: './segmented-btn.component.html',
     styleUrls: ['./segmented-btn.component.scss']
 })
 export class SegmentedBtnComponent {
     /** Optional custom CSS classes for project-specific styling. */
-    @Input() customClass: string = '';
+    readonly customClass = input<string>('');
     /** @deprecated Use customClass instead. */
-    @Input() classStyle: string = '';
+    readonly classStyle = input<string>('');
     // example ->   buttons = [{text:"left", value: "", isDisabled: false, icon: faXing}]
-    @Input() btnArray: SegmentedBtnItem[] = [];
+    readonly btnArray = input<SegmentedBtnItem[]>([]);
     // example ->   left
-    @Input() activeBtn?: SegmentedBtnItem;
+    readonly activeBtn = model<SegmentedBtnItem>();
 
-    @Output() btnSelected = new EventEmitter<SegmentedBtnItem>();
-    @Output() activeBtnChange = new EventEmitter<SegmentedBtnItem>();
+    readonly btnSelected = output<SegmentedBtnItem>();
 
-    get customClassName(): string {
-        return this.customClass || this.classStyle;
-    }
+    readonly customClassName = computed(() => {
+        return this.customClass() || this.classStyle();
+    });
 
-    @HostBinding('class')
-    get hostClassName(): string {
-        return this.customClassName;
-    }
+    readonly hostClassName = computed(() => {
+        return this.customClassName();
+    });
 
     btnClick(event: Event, item: SegmentedBtnItem): void {
         event.stopPropagation();
 
-        this.activeBtn = item;
-        this.activeBtnChange.emit(item);
+        this.activeBtn.set(item);
+
         this.btnSelected.emit(item);
     }
 }

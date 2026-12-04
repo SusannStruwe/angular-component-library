@@ -1,8 +1,8 @@
 @if (type === modalType.custom) {
     <div class="modal" [style.z-index]="zIndex">
-        <div class="modal-content" [ngClass]="sizeClass">
+        <div class="modal-content" [ngClass]="sizeClass()">
             <div class="modal-header">
-                <h2>{{ title }}</h2>
+                <h2>{{ currentTitle() }}</h2>
                 <button
                     class="close-btn"
                     [attr.title]="'close'"
@@ -16,32 +16,32 @@
                 <ng-content> </ng-content>
             </div>
             <div class="modal-footer">
-                @if (cancelBtn) {
+                @if (cancelBtn()) {
                     <bordered-btn-component
                         [ariaLabel]="'Close'"
                         (click)="closeModal()"
-                        [label]="cancelBtnTxt">
+                        [label]="cancelBtnTxt()">
                     </bordered-btn-component>
                 }
-                @if (deleteBtn && deleteBtnTxt) {
+                @if (deleteBtn() && deleteBtnTxt()) {
                     <filled-btn-component
                         [ariaLabel]="'Delete'"
-                        [faIcon]="showConfirmBtnLoader ? faLoader : undefined"
-                        [isDisabled]="confirmDisabled"
+                        [faIcon]="showConfirmBtnLoader() ? faLoader : undefined"
+                        [isDisabled]="confirmDisabled()"
                         appearance="delete"
-                        [isSpinning]="showConfirmBtnLoader"
+                        [isSpinning]="showConfirmBtnLoader()"
                         (click)="confirmModal()"
-                        [label]="deleteBtnTxt">
+                        [label]="deleteBtnTxt()">
                     </filled-btn-component>
                 }
-                @if (confirmBtn && confirmBtnTxt) {
+                @if (confirmBtn() && confirmBtnTxt()) {
                     <filled-btn-component
                         [ariaLabel]="'Confirm'"
-                        [faIcon]="showConfirmBtnLoader ? faLoader : undefined"
-                        [isDisabled]="confirmDisabled"
-                        [isSpinning]="showConfirmBtnLoader"
+                        [faIcon]="showConfirmBtnLoader() ? faLoader : undefined"
+                        [isDisabled]="confirmDisabled()"
+                        [isSpinning]="showConfirmBtnLoader()"
                         (click)="confirmModal()"
-                        [label]="confirmBtnTxt">
+                        [label]="confirmBtnTxt()">
                     </filled-btn-component>
                 }
             </div>
@@ -55,7 +55,7 @@
         role="button"
         tabindex="0"
         (click)="handleClickOutside($event)">
-        <div class="modal-content" [ngClass]="sizeClass">
+        <div class="modal-content" [ngClass]="sizeClass()">
             <div class="modal-header">
                 <button
                     class="close-btn"
@@ -77,13 +77,13 @@
                         <fa-icon [icon]="faCircleXmark"></fa-icon>
                     </div>
                 }
-                <h2>{{ title }}</h2>
+                <h2>{{ currentTitle() }}</h2>
                 <div [innerHTML]="description"></div>
             </div>
             <div class="modal-footer">
                 <filled-btn-component
                     [ariaLabel]="'Close'"
-                    [isDisabled]="confirmDisabled"
+                    [isDisabled]="confirmDisabled()"
                     (click)="confirmModal()"
                     [label]="'Ok'">
                 </filled-btn-component>

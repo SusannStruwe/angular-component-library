@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { Icons } from '../../model/icons';
@@ -28,11 +28,10 @@ import { EditMode } from '../../model/edit-mode.enum';
     styleUrls: ['./checkbox.component.scss']
 })
 export class CheckboxComponent {
-    @Input() value = false;
-    @Input() mode: EditMode = EditMode.WRITE;
-    @Input() height?: number;
+    readonly value = model(false);
 
-    @Output() valueChange = new EventEmitter<boolean>();
+    readonly mode = input<EditMode>(EditMode.WRITE);
+    readonly height = input<number>();
 
     modes: typeof EditMode = EditMode;
 
@@ -43,7 +42,6 @@ export class CheckboxComponent {
     randomId: string = Math.floor(Math.random() * 16777215).toString(16);
 
     toggleValue(): void {
-        this.value = !this.value;
-        this.valueChange.emit(this.value);
+        this.value.set(!this.value());
     }
 }
